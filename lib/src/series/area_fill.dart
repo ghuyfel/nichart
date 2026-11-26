@@ -23,11 +23,11 @@ class AreaFill {
   /// A gradient fill: series color at [opacity] fading to transparent at
   /// the baseline. This is the signature nichart look.
   const AreaFill.gradient({this.opacity = 0.22, this.color})
-      : mode = AreaFillMode.gradient;
+    : mode = AreaFillMode.gradient;
 
   /// A flat fill at [opacity].
   const AreaFill.solid({this.opacity = 0.12, this.color})
-      : mode = AreaFillMode.solid;
+    : mode = AreaFillMode.solid;
 
   /// How the fill is painted.
   final AreaFillMode mode;

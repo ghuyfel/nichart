@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 void main() => runApp(const GalleryApp());
@@ -29,8 +29,10 @@ class _GalleryAppState extends State<GalleryApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed)),
       darkTheme: ThemeData(
-        colorScheme:
-            ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.dark,
+        ),
       ),
       themeMode: _mode,
       home: Builder(
@@ -41,11 +43,12 @@ class _GalleryAppState extends State<GalleryApp> {
               title: const Text('nichart'),
               actions: [
                 IconButton(
-                  tooltip:
-                      dark ? 'Switch to light mode' : 'Switch to dark mode',
-                  icon: Icon(dark
-                      ? Icons.light_mode_outlined
-                      : Icons.dark_mode_outlined),
+                  tooltip: dark
+                      ? 'Switch to light mode'
+                      : 'Switch to dark mode',
+                  icon: Icon(
+                    dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                  ),
                   onPressed: () => setState(() {
                     _mode = _mode == ThemeMode.light
                         ? ThemeMode.dark
@@ -192,21 +195,21 @@ class DashboardPage extends StatelessWidget {
                 '4,812',
                 '+12.4%',
                 [12.0, 18.0, 14.0, 24.0, 21.0, 33.0, 29.0, 41.0],
-                false
+                false,
               ),
               (
                 'Signups',
                 '318',
                 '+4.1%',
                 [8.0, 6.0, 12.0, 9.0, 14.0, 11.0, 16.0, 18.0],
-                true
+                true,
               ),
               (
                 'Churn',
                 '1.9%',
                 '−0.3%',
                 [22.0, 19.0, 21.0, 17.0, 18.0, 15.0, 14.0, 12.0],
-                false
+                false,
               ),
             ]) ...[
               Expanded(
@@ -227,8 +230,9 @@ class DashboardPage extends StatelessWidget {
                               padding: const EdgeInsets.only(bottom: 4),
                               child: Text(
                                 delta,
-                                style: textTheme.labelSmall
-                                    ?.copyWith(color: scheme.primary),
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: scheme.primary,
+                                ),
                               ),
                             ),
                           ],
@@ -253,7 +257,8 @@ class DashboardPage extends StatelessWidget {
         ),
         ChartCard(
           title: 'Weekly active users',
-          subtitle: 'Gradient area, context series, crosshair + tooltip, '
+          subtitle:
+              'Gradient area, context series, crosshair + tooltip, '
               'and a ChartLegend fed the same series list.',
           chart: Builder(
             builder: (context) {
@@ -278,9 +283,7 @@ class DashboardPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   Expanded(
                     child: Chart(
-                      axes: const ChartAxes.cartesian(
-                        y: NumericAxis(min: 0),
-                      ),
+                      axes: const ChartAxes.cartesian(y: NumericAxis(min: 0)),
                       series: series,
                     ),
                   ),
@@ -327,8 +330,10 @@ class SparklinesPage extends StatelessWidget {
         for (final (title, value, values) in rows)
           Card(
             child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 8,
+              ),
               title: Text(title, style: textTheme.bodyMedium),
               subtitle: Text(value, style: textTheme.headlineSmall),
               trailing: SizedBox(
@@ -342,15 +347,14 @@ class SparklinesPage extends StatelessWidget {
           ),
         ChartCard(
           title: 'One line of code',
-          subtitle: 'Sparklines take a plain List<double>. No axes, no '
+          subtitle:
+              'Sparklines take a plain List<double>. No axes, no '
               'configuration, theme-aware.',
           chart: const Center(
             child: SizedBox(
               width: 320,
               height: 64,
-              child: Sparkline(
-                data: [12, 18, 9, 24, 21, 33, 29, 41, 35, 48],
-              ),
+              child: Sparkline(data: [12, 18, 9, 24, 21, 33, 29, 41, 35, 48]),
             ),
           ),
           source: '''
@@ -388,7 +392,8 @@ class ThemingPage extends StatelessWidget {
       children: [
         ChartCard(
           title: 'Automatic',
-          subtitle: 'With zero configuration, charts derive everything from '
+          subtitle:
+              'With zero configuration, charts derive everything from '
               'Theme.of(context) — flip the app theme (top right) and '
               'watch gridlines, labels, tooltips and palettes follow.',
           chart: Chart(
@@ -410,7 +415,8 @@ Chart(series: [...])''',
         ),
         ChartCard(
           title: 'White-label brand theme',
-          subtitle: 'ChartThemeScope re-themes every chart below it; '
+          subtitle:
+              'ChartThemeScope re-themes every chart below it; '
               'ChartTheme.fromColorScheme + copyWith for full control.',
           chart: ChartThemeScope(
             theme: brandTheme,
@@ -445,7 +451,8 @@ class LinesPage extends StatelessWidget {
       children: [
         ChartCard(
           title: 'Area with context series',
-          subtitle: 'The signature look: gradient fill, monotone smoothing, '
+          subtitle:
+              'The signature look: gradient fill, monotone smoothing, '
               'muted comparison — all defaults.',
           chart: Chart(
             axes: const ChartAxes.cartesian(
@@ -476,7 +483,8 @@ Chart(
         ),
         ChartCard(
           title: 'Time axis',
-          subtitle: 'Calendar-aware ticks: midnights, month starts. '
+          subtitle:
+              'Calendar-aware ticks: midnights, month starts. '
               'TimePoint data needs zero configuration.',
           chart: Chart(
             axes: const ChartAxes.cartesian(x: TimeAxis()),
@@ -500,7 +508,8 @@ Chart(
         ),
         ChartCard(
           title: 'Emphasis: highlight one, mute the rest',
-          subtitle: 'SeriesEmphasis renders one series at full saturation '
+          subtitle:
+              'SeriesEmphasis renders one series at full saturation '
               'and drops the others to 30%.',
           chart: Chart(
             series: [
@@ -553,13 +562,15 @@ class _BarsPageState extends State<BarsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final arrangement =
-        _stacked ? BarArrangement.stacked : BarArrangement.grouped;
+    final arrangement = _stacked
+        ? BarArrangement.stacked
+        : BarArrangement.grouped;
     return _PageList(
       children: [
         ChartCard(
           title: 'Weekday bars',
-          subtitle: 'CategoryPoint data — the category axis is inferred. '
+          subtitle:
+              'CategoryPoint data — the category axis is inferred. '
               'Rounded data ends, square baselines, max 24 px thick.',
           trailing: SegmentedButton<bool>(
             segments: const [
@@ -591,7 +602,8 @@ Chart(
         ),
         ChartCard(
           title: 'Single-bar emphasis',
-          subtitle: 'emphasizedIndex highlights one bar and mutes its '
+          subtitle:
+              'emphasizedIndex highlights one bar and mutes its '
               'siblings — perfect for "today" in a week view.',
           chart: Chart(
             series: [
@@ -605,7 +617,8 @@ Chart(
         ),
         ChartCard(
           title: 'Donut with a hero number',
-          subtitle: '72% cutout, 2 px gaps, rounded segment ends, sweep '
+          subtitle:
+              '72% cutout, 2 px gaps, rounded segment ends, sweep '
               'entrance — and any widget in the center.',
           chart: DonutChart(
             style: DonutStyle(radius: 100),
@@ -618,8 +631,10 @@ Chart(
             center: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('4,812',
-                    style: Theme.of(context).textTheme.headlineMedium),
+                Text(
+                  '4,812',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
                 Text('visits', style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
@@ -653,11 +668,10 @@ class ScatterPage extends StatelessWidget {
       children: [
         ChartCard(
           title: 'Scatter',
-          subtitle: 'Slightly translucent markers so overlap reads as '
+          subtitle:
+              'Slightly translucent markers so overlap reads as '
               'density.',
-          chart: Chart(
-            series: [ScatterSeries<DataPoint>(data: cloud)],
-          ),
+          chart: Chart(series: [ScatterSeries<DataPoint>(data: cloud)]),
           source: 'Chart(series: [ScatterSeries(data: samples)])',
         ),
       ],
@@ -678,19 +692,26 @@ class _MotionPageState extends State<MotionPage> {
   var _entranceKey = 0;
 
   List<DataPoint> get _morphData => [
-        for (var i = 0; i < 8; i++)
-          DataPoint(
-            i.toDouble(),
-            // Deterministic pseudo-random walk per generation.
-            60 + ((i * 37 + _generation * 53) % 89) * 4.0,
-          ),
-      ];
+    for (var i = 0; i < 8; i++)
+      DataPoint(
+        i.toDouble(),
+        // Deterministic pseudo-random walk per generation.
+        60 + ((i * 37 + _generation * 53) % 89) * 4.0,
+      ),
+  ];
 
   List<CategoryPoint> get _morphBars => [
-        for (final (i, day)
-            in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed)
-          CategoryPoint(day, 4 + ((i * 29 + _generation * 41) % 31).toDouble()),
-      ];
+    for (final (i, day) in const [
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+      'Sun',
+    ].indexed)
+      CategoryPoint(day, 4 + ((i * 29 + _generation * 41) % 31).toDouble()),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -698,7 +719,8 @@ class _MotionPageState extends State<MotionPage> {
       children: [
         ChartCard(
           title: 'Data-change morphing',
-          subtitle: 'Change data and the chart lerps old → new, axes '
+          subtitle:
+              'Change data and the chart lerps old → new, axes '
               'gliding along. No configuration — it is the default.',
           trailing: FilledButton.tonalIcon(
             onPressed: () => setState(() => _generation++),
@@ -728,14 +750,13 @@ Chart(series: [...], animation: const ChartAnimation.none())''',
             icon: const Icon(Icons.shuffle),
             label: const Text('Shuffle'),
           ),
-          chart: Chart(
-            series: [BarSeries<CategoryPoint>(data: _morphBars)],
-          ),
+          chart: Chart(series: [BarSeries<CategoryPoint>(data: _morphBars)]),
           source: 'Chart(series: [BarSeries(data: newCounts)])',
         ),
         ChartCard(
           title: 'Entrance',
-          subtitle: 'Lines reveal along their path; bars rise from the '
+          subtitle:
+              'Lines reveal along their path; bars rise from the '
               'baseline with a stagger. ~600 ms, easeOutCubic.',
           trailing: FilledButton.tonalIcon(
             onPressed: () => setState(() => _entranceKey++),
@@ -780,12 +801,12 @@ class _InteractionPageState extends State<InteractionPage> {
   final ChartController _controller = ChartController();
 
   List<DataPoint> get _dense => [
-        for (var i = 0; i <= 120; i++)
-          DataPoint(
-            i.toDouble(),
-            140 + ((i * 37) % 89) * 1.6 + ((i * 13) % 23) * 3.0 + i * 0.8,
-          ),
-      ];
+    for (var i = 0; i <= 120; i++)
+      DataPoint(
+        i.toDouble(),
+        140 + ((i * 37) % 89) * 1.6 + ((i * 13) % 23) * 3.0 + i * 0.8,
+      ),
+  ];
 
   @override
   void dispose() {
@@ -799,7 +820,8 @@ class _InteractionPageState extends State<InteractionPage> {
       children: [
         ChartCard(
           title: 'Crosshair & tooltip',
-          subtitle: 'On by default: hover with a mouse, drag or long-press '
+          subtitle:
+              'On by default: hover with a mouse, drag or long-press '
               'on touch. Index mode — the crosshair snaps to the nearest x '
               'across all series.',
           chart: Chart(
@@ -824,7 +846,8 @@ Chart(series: [...], interactions: const [
         ),
         ChartCard(
           title: 'Pan & zoom playground',
-          subtitle: 'Drag to pan, pinch or Ctrl/⌘+scroll to zoom, '
+          subtitle:
+              'Drag to pan, pinch or Ctrl/⌘+scroll to zoom, '
               'double-tap to reset. Clamped to the data with rubber-band '
               'edges.',
           trailing: ListenableBuilder(
@@ -838,7 +861,7 @@ Chart(series: [...], interactions: const [
                   window == null
                       ? 'Full domain'
                       : '${window.min.toStringAsFixed(1)} – '
-                          '${window.max.toStringAsFixed(1)}',
+                            '${window.max.toStringAsFixed(1)}',
                 ),
               );
             },
@@ -867,7 +890,8 @@ controller.reset();             // back to full domain''',
         ),
         ChartCard(
           title: 'Custom tooltip builder',
-          subtitle: 'ChartTooltip(builder: ...) swaps the built-in card for '
+          subtitle:
+              'ChartTooltip(builder: ...) swaps the built-in card for '
               'any widget.',
           chart: Chart(
             series: [
@@ -921,13 +945,13 @@ class _StressPageState extends State<StressPage> {
   late final TimingsCallback _timingsCallback;
 
   List<DataPoint> _data(int n) => _cache.putIfAbsent(n, () {
-        final random = math.Random(42);
-        var y = 500.0;
-        return [
-          for (var i = 0; i < n; i++)
-            DataPoint(i.toDouble(), y += random.nextDouble() * 8 - 4),
-        ];
-      });
+    final random = math.Random(42);
+    var y = 500.0;
+    return [
+      for (var i = 0; i < n; i++)
+        DataPoint(i.toDouble(), y += random.nextDouble() * 8 - 4),
+    ];
+  });
 
   @override
   void initState() {
@@ -935,7 +959,8 @@ class _StressPageState extends State<StressPage> {
     _timingsCallback = (List<FrameTiming> timings) {
       _spans.addAll(timings.map((t) => t.totalSpan));
       if (_spans.length < 8) return;
-      final avgMs = _spans.fold(0, (sum, d) => sum + d.inMicroseconds) /
+      final avgMs =
+          _spans.fold(0, (sum, d) => sum + d.inMicroseconds) /
           _spans.length /
           1000;
       _spans.clear();
@@ -959,7 +984,8 @@ class _StressPageState extends State<StressPage> {
       children: [
         ChartCard(
           title: 'Stress test',
-          subtitle: 'A ${_count ~/ 1000}k-point random walk. Pan and zoom '
+          subtitle:
+              'A ${_count ~/ 1000}k-point random walk. Pan and zoom '
               'it (drag / pinch / Ctrl+scroll). LTTB keeps the painted '
               'point count near 2× the plot width; toggle it off to feel '
               'the difference.',
@@ -1010,11 +1036,7 @@ class _StressPageState extends State<StressPage> {
                       ),
                     ),
                   ],
-                  interactions: const [
-                    Crosshair(),
-                    ChartTooltip(),
-                    PanZoom(),
-                  ],
+                  interactions: const [Crosshair(), ChartTooltip(), PanZoom()],
                   animation: const ChartAnimation.none(),
                 ),
               ),
@@ -1047,7 +1069,7 @@ class _PageList extends StatelessWidget {
         child: ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: children.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 16),
+          separatorBuilder: (_, _) => const SizedBox(height: 16),
           itemBuilder: (_, i) => children[i],
         ),
       ),
@@ -1095,10 +1117,7 @@ class ChartCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 12),
-                  trailing!,
-                ],
+                if (trailing != null) ...[const SizedBox(width: 12), trailing!],
               ],
             ),
             const SizedBox(height: 16),
@@ -1112,9 +1131,7 @@ class ChartCard extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest
                         .withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(8),
                   ),

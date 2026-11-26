@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 Widget _host(Widget chart, {Size size = const Size(600, 400)}) {
@@ -14,12 +14,12 @@ Widget _host(Widget chart, {Size size = const Size(600, 400)}) {
 }
 
 List<CategoryPoint> get _weekdays => const [
-      CategoryPoint('Mon', 12),
-      CategoryPoint('Tue', 18),
-      CategoryPoint('Wed', 9),
-      CategoryPoint('Thu', 24),
-      CategoryPoint('Fri', 21),
-    ];
+  CategoryPoint('Mon', 12),
+  CategoryPoint('Tue', 18),
+  CategoryPoint('Wed', 9),
+  CategoryPoint('Thu', 24),
+  CategoryPoint('Fri', 21),
+];
 
 void main() {
   group('accessors', () {
@@ -46,8 +46,9 @@ void main() {
   });
 
   group('bar charts', () {
-    testWidgets('render with only CategoryPoint data (axis inferred)',
-        (tester) async {
+    testWidgets('render with only CategoryPoint data (axis inferred)', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(Chart(series: [BarSeries<CategoryPoint>(data: _weekdays)])),
       );
@@ -113,18 +114,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('bars on a numeric axis use the smallest x gap as band',
-        (tester) async {
+    testWidgets('bars on a numeric axis use the smallest x gap as band', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           Chart(
             series: [
               BarSeries<DataPoint>(
-                data: const [
-                  DataPoint(0, 3),
-                  DataPoint(1, 5),
-                  DataPoint(2, 2),
-                ],
+                data: const [DataPoint(0, 3), DataPoint(1, 5), DataPoint(2, 2)],
               ),
             ],
           ),
@@ -164,11 +162,7 @@ void main() {
           Chart(
             series: [
               AreaSeries<DataPoint>(
-                data: const [
-                  DataPoint(0, 2),
-                  DataPoint(1, 5),
-                  DataPoint(2, 3),
-                ],
+                data: const [DataPoint(0, 2), DataPoint(1, 5), DataPoint(2, 3)],
               ),
             ],
           ),
@@ -183,11 +177,7 @@ void main() {
           Chart(
             series: [
               ScatterSeries<DataPoint>(
-                data: const [
-                  DataPoint(1, 2),
-                  DataPoint(2, 4),
-                  DataPoint(3, 1),
-                ],
+                data: const [DataPoint(1, 2), DataPoint(2, 4), DataPoint(3, 1)],
               ),
             ],
           ),
@@ -223,7 +213,7 @@ void main() {
   group('emphasis', () {
     testWidgets('series emphasis by id renders', (tester) async {
       final data = [
-        for (var i = 0; i < 5; i++) DataPoint(i.toDouble(), (i * i).toDouble())
+        for (var i = 0; i < 5; i++) DataPoint(i.toDouble(), (i * i).toDouble()),
       ];
       await tester.pumpWidget(
         _host(

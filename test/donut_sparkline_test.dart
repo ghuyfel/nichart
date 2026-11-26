@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 const Key _boundaryKey = Key('m6-golden');
@@ -37,11 +37,11 @@ Widget _host(
 }
 
 List<CategoryPoint> get _shares => const [
-      CategoryPoint('Direct', 44),
-      CategoryPoint('Search', 31),
-      CategoryPoint('Referral', 15),
-      CategoryPoint('Other', 10),
-    ];
+  CategoryPoint('Direct', 44),
+  CategoryPoint('Search', 31),
+  CategoryPoint('Referral', 15),
+  CategoryPoint('Other', 10),
+];
 
 const _sparkValues = [
   12.0,
@@ -152,8 +152,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('oversized center content scales down to fit the hole',
-        (tester) async {
+    testWidgets('oversized center content scales down to fit the hole', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           DonutChart(
@@ -192,10 +193,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(
-        const DonutStyle(radius: 80),
-        isNot(const DonutStyle()),
-      );
+      expect(const DonutStyle(radius: 80), isNot(const DonutStyle()));
     });
 
     testWidgets('golden — donut light', (tester) async {
@@ -219,10 +217,7 @@ void main() {
     testWidgets('golden — donut dark', (tester) async {
       await tester.pumpWidget(
         _host(
-          DonutChart(
-            data: _shares,
-            animation: const ChartAnimation.none(),
-          ),
+          DonutChart(data: _shares, animation: const ChartAnimation.none()),
           brightness: Brightness.dark,
         ),
       );
@@ -257,14 +252,13 @@ void main() {
   });
 
   group('sparkline', () {
-    testWidgets('gets a default size under unbounded constraints',
-        (tester) async {
+    testWidgets('gets a default size under unbounded constraints', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: Row(
-              children: [Sparkline(data: _sparkValues)],
-            ),
+            body: Row(children: [Sparkline(data: _sparkValues)]),
           ),
         ),
       );
@@ -280,16 +274,8 @@ void main() {
           home: Scaffold(
             body: Column(
               children: [
-                SizedBox(
-                  width: 160,
-                  height: 40,
-                  child: Sparkline(data: []),
-                ),
-                SizedBox(
-                  width: 160,
-                  height: 40,
-                  child: Sparkline(data: [5]),
-                ),
+                SizedBox(width: 160, height: 40, child: Sparkline(data: [])),
+                SizedBox(width: 160, height: 40, child: Sparkline(data: [5])),
                 SizedBox(
                   width: 160,
                   height: 40,

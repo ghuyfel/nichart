@@ -1,14 +1,14 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 List<CategoryPoint> get _shares => const [
-      CategoryPoint('Direct', 44),
-      CategoryPoint('Search', 31),
-      CategoryPoint('Referral', 15),
-      CategoryPoint('Other', 10),
-    ];
+  CategoryPoint('Direct', 44),
+  CategoryPoint('Search', 31),
+  CategoryPoint('Referral', 15),
+  CategoryPoint('Other', 10),
+];
 
 Widget _host(Widget child, {Size size = const Size(400, 400)}) {
   return MaterialApp(
@@ -23,8 +23,9 @@ Widget _host(Widget child, {Size size = const Size(400, 400)}) {
 
 void main() {
   group('donut interaction', () {
-    testWidgets('hovering a segment reports it and shows the tooltip halo',
-        (tester) async {
+    testWidgets('hovering a segment reports it and shows the tooltip halo', (
+      tester,
+    ) async {
       ChartHoverInfo? lastInfo;
       await tester.pumpWidget(
         _host(
@@ -120,11 +121,7 @@ void main() {
 
     testWidgets('lists donut segments', (tester) async {
       await tester.pumpWidget(
-        _host(
-          ChartLegend(
-            series: [DonutSeries<CategoryPoint>(data: _shares)],
-          ),
-        ),
+        _host(ChartLegend(series: [DonutSeries<CategoryPoint>(data: _shares)])),
       );
       expect(find.text('Direct'), findsOneWidget);
       expect(find.text('Search'), findsOneWidget);
@@ -134,8 +131,9 @@ void main() {
   });
 
   group('point-id morphing', () {
-    testWidgets('insertion with pointIdAccessor morphs without errors',
-        (tester) async {
+    testWidgets('insertion with pointIdAccessor morphs without errors', (
+      tester,
+    ) async {
       Widget chart(List<(String, double, double)> data) {
         return _host(
           Chart(
@@ -158,12 +156,7 @@ void main() {
       // Insert a new point at the front: with id matching, a/b/c must
       // morph from themselves rather than shifting one slot over.
       await tester.pumpWidget(
-        chart(const [
-          ('new', -1, 5),
-          ('a', 0, 15),
-          ('b', 1, 25),
-          ('c', 2, 35),
-        ]),
+        chart(const [('new', -1, 5), ('a', 0, 15), ('b', 1, 25), ('c', 2, 35)]),
       );
       await tester.pump(const Duration(milliseconds: 200)); // Mid-morph.
       expect(tester.takeException(), isNull);
@@ -197,8 +190,9 @@ void main() {
       );
     });
 
-    testWidgets('donut description includes segments and values',
-        (tester) async {
+    testWidgets('donut description includes segments and values', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           DonutChart(data: _shares, animation: const ChartAnimation.none()),
@@ -212,8 +206,9 @@ void main() {
       );
     });
 
-    testWidgets('semanticLabel overrides and sparklines are labeled',
-        (tester) async {
+    testWidgets('semanticLabel overrides and sparklines are labeled', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           Column(
@@ -243,10 +238,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.bySemanticsLabel('Sales trend for March'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Sales trend for March'), findsOneWidget);
       expect(find.bySemanticsLabel('Sparkline'), findsOneWidget);
       expect(find.bySemanticsLabel('Weekly orders'), findsOneWidget);
     });

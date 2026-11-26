@@ -1,8 +1,8 @@
 @Tags(<String>['golden'])
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 const Size _chartSize = Size(600, 400);
@@ -51,35 +51,35 @@ Future<void> _expectGolden(
 }
 
 List<DataPoint> get _wave => const [
-      DataPoint(0, 120),
-      DataPoint(1, 180),
-      DataPoint(2, 95),
-      DataPoint(3, 240),
-      DataPoint(4, 205),
-      DataPoint(5, 330),
-      DataPoint(6, 290),
-      DataPoint(7, 410),
-    ];
+  DataPoint(0, 120),
+  DataPoint(1, 180),
+  DataPoint(2, 95),
+  DataPoint(3, 240),
+  DataPoint(4, 205),
+  DataPoint(5, 330),
+  DataPoint(6, 290),
+  DataPoint(7, 410),
+];
 
 List<CategoryPoint> get _weekdays => const [
-      CategoryPoint('Mon', 12),
-      CategoryPoint('Tue', 18),
-      CategoryPoint('Wed', 9),
-      CategoryPoint('Thu', 24),
-      CategoryPoint('Fri', 21),
-      CategoryPoint('Sat', 30),
-      CategoryPoint('Sun', 16),
-    ];
+  CategoryPoint('Mon', 12),
+  CategoryPoint('Tue', 18),
+  CategoryPoint('Wed', 9),
+  CategoryPoint('Thu', 24),
+  CategoryPoint('Fri', 21),
+  CategoryPoint('Sat', 30),
+  CategoryPoint('Sun', 16),
+];
 
 List<CategoryPoint> get _weekdaysB => const [
-      CategoryPoint('Mon', 8),
-      CategoryPoint('Tue', 11),
-      CategoryPoint('Wed', 14),
-      CategoryPoint('Thu', 10),
-      CategoryPoint('Fri', 16),
-      CategoryPoint('Sat', 12),
-      CategoryPoint('Sun', 9),
-    ];
+  CategoryPoint('Mon', 8),
+  CategoryPoint('Tue', 11),
+  CategoryPoint('Wed', 14),
+  CategoryPoint('Thu', 10),
+  CategoryPoint('Fri', 16),
+  CategoryPoint('Sat', 12),
+  CategoryPoint('Sun', 9),
+];
 
 List<DataPoint> get _cloud {
   // Deterministic pseudo-random cloud (no dart:math Random seed drift).
@@ -183,9 +183,7 @@ void main() {
     await _expectGolden(
       tester,
       Chart(
-        series: [
-          BarSeries<CategoryPoint>(data: _weekdays, emphasizedIndex: 5),
-        ],
+        series: [BarSeries<CategoryPoint>(data: _weekdays, emphasizedIndex: 5)],
       ),
       Brightness.light,
       'bar_emphasis_light',

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 Widget _host(Widget chart, {bool disableAnimations = false}) {
@@ -8,28 +8,26 @@ Widget _host(Widget chart, {bool disableAnimations = false}) {
     home: MediaQuery(
       data: MediaQueryData(disableAnimations: disableAnimations),
       child: Scaffold(
-        body: Center(
-          child: SizedBox(width: 600, height: 400, child: chart),
-        ),
+        body: Center(child: SizedBox(width: 600, height: 400, child: chart)),
       ),
     ),
   );
 }
 
 List<DataPoint> get _dataA => const [
-      DataPoint(0, 10),
-      DataPoint(1, 30),
-      DataPoint(2, 20),
-      DataPoint(3, 40),
-    ];
+  DataPoint(0, 10),
+  DataPoint(1, 30),
+  DataPoint(2, 20),
+  DataPoint(3, 40),
+];
 
 List<DataPoint> get _dataB => const [
-      DataPoint(0, 40),
-      DataPoint(1, 5),
-      DataPoint(2, 35),
-      DataPoint(3, 15),
-      DataPoint(4, 25),
-    ];
+  DataPoint(0, 40),
+  DataPoint(1, 5),
+  DataPoint(2, 35),
+  DataPoint(3, 15),
+  DataPoint(4, 25),
+];
 
 void main() {
   testWidgets('entrance animation runs and settles', (tester) async {
@@ -80,36 +78,40 @@ void main() {
   });
 
   testWidgets('bars morph on data change', (tester) async {
-    Widget bars(List<CategoryPoint> data) => _host(
-          Chart(series: [BarSeries<CategoryPoint>(data: data)]),
-        );
-    await tester.pumpWidget(bars(const [
-      CategoryPoint('Mon', 12),
-      CategoryPoint('Tue', 18),
-      CategoryPoint('Wed', 9),
-    ]));
+    Widget bars(List<CategoryPoint> data) =>
+        _host(Chart(series: [BarSeries<CategoryPoint>(data: data)]));
+    await tester.pumpWidget(
+      bars(const [
+        CategoryPoint('Mon', 12),
+        CategoryPoint('Tue', 18),
+        CategoryPoint('Wed', 9),
+      ]),
+    );
     await tester.pumpAndSettle();
-    await tester.pumpWidget(bars(const [
-      CategoryPoint('Mon', 4),
-      CategoryPoint('Tue', 22),
-      CategoryPoint('Wed', 15),
-      CategoryPoint('Thu', 7), // New category grows in.
-    ]));
+    await tester.pumpWidget(
+      bars(const [
+        CategoryPoint('Mon', 4),
+        CategoryPoint('Tue', 22),
+        CategoryPoint('Wed', 15),
+        CategoryPoint('Thu', 7), // New category grows in.
+      ]),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ChartAnimation.none renders settled immediately',
-      (tester) async {
-    await tester.pumpWidget(_host(
-      Chart.line(data: _dataA, animation: const ChartAnimation.none()),
-    ));
+  testWidgets('ChartAnimation.none renders settled immediately', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(Chart.line(data: _dataA, animation: const ChartAnimation.none())),
+    );
     expect(tester.binding.transientCallbackCount, 0);
-    await tester.pumpWidget(_host(
-      Chart.line(data: _dataB, animation: const ChartAnimation.none()),
-    ));
+    await tester.pumpWidget(
+      _host(Chart.line(data: _dataB, animation: const ChartAnimation.none())),
+    );
     expect(tester.binding.transientCallbackCount, 0);
     expect(tester.takeException(), isNull);
   });

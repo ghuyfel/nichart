@@ -22,19 +22,19 @@ class Downsampling {
   /// Downsample automatically when a series exceeds ~[pixelFactor]× the
   /// plot width in points. The default.
   const Downsampling.auto({this.pixelFactor = 2})
-      : maxPoints = null,
-        disabled = false;
+    : maxPoints = null,
+      disabled = false;
 
   /// Never downsample — paint every point.
   const Downsampling.none()
-      : pixelFactor = 0,
-        maxPoints = null,
-        disabled = true;
+    : pixelFactor = 0,
+      maxPoints = null,
+      disabled = true;
 
   /// Downsample to at most [maxPoints] points, regardless of plot width.
   const Downsampling.fixed(int this.maxPoints)
-      : pixelFactor = 0,
-        disabled = false;
+    : pixelFactor = 0,
+      disabled = false;
 
   /// Points-per-pixel-of-plot-width multiplier for [Downsampling.auto].
   final double pixelFactor;

@@ -31,11 +31,11 @@ sealed class ChartAnnotation {
 final class BandAnnotation extends ChartAnnotation {
   /// A horizontal band between two y values (e.g. a target range).
   const BandAnnotation.y({required this.from, required this.to, this.color})
-      : vertical = false;
+    : vertical = false;
 
   /// A vertical band between two x values (e.g. a time window).
   const BandAnnotation.x({required this.from, required this.to, this.color})
-      : vertical = true;
+    : vertical = true;
 
   /// Whether the band spans two x values (true) or two y values (false).
   final bool vertical;
@@ -103,7 +103,8 @@ final class LineAnnotation extends ChartAnnotation {
     if (other is! LineAnnotation) return false;
     final a = dashPattern;
     final b = other.dashPattern;
-    final dashEqual = identical(a, b) ||
+    final dashEqual =
+        identical(a, b) ||
         (a != null &&
             b != null &&
             a.length == b.length &&
@@ -122,10 +123,10 @@ final class LineAnnotation extends ChartAnnotation {
 
   @override
   int get hashCode => Object.hash(
-        vertical,
-        value,
-        color,
-        strokeWidth,
-        dashPattern == null ? null : Object.hashAll(dashPattern!),
-      );
+    vertical,
+    value,
+    color,
+    strokeWidth,
+    dashPattern == null ? null : Object.hashAll(dashPattern!),
+  );
 }

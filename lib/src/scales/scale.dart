@@ -30,7 +30,7 @@ abstract class Scale<D> {
 final class NumericScale extends Scale<double> {
   /// Creates a scale with an explicit `[min, max]` domain.
   const NumericScale({required this.min, required this.max})
-      : assert(min <= max, 'min must be ≤ max');
+    : assert(min <= max, 'min must be ≤ max');
 
   /// Creates a scale from a raw data extent.
   ///
@@ -47,8 +47,11 @@ final class NumericScale extends Scale<double> {
     double? minOverride,
     double? maxOverride,
   }) {
-    final domain =
-        niceDomain(dataMin, dataMax, targetTickCount: targetTickCount);
+    final domain = niceDomain(
+      dataMin,
+      dataMax,
+      targetTickCount: targetTickCount,
+    );
     var lo = nice ? domain.min : dataMin;
     var hi = nice ? domain.max : dataMax;
     if (!lo.isFinite || !hi.isFinite || lo == hi) {

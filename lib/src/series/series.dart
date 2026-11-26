@@ -47,9 +47,9 @@ sealed class Series<T> {
     this.color,
     this.downsampling = const Downsampling.auto(),
     this.interactive = true,
-  })  : xAccessor = xAccessor ?? _inferX<T>(),
-        categoryAccessor = categoryAccessor ?? _inferCategory<T>(),
-        yAccessor = yAccessor ?? _requireY<T>();
+  }) : xAccessor = xAccessor ?? _inferX<T>(),
+       categoryAccessor = categoryAccessor ?? _inferCategory<T>(),
+       yAccessor = yAccessor ?? _requireY<T>();
 
   /// The data to draw, in x order for line-like series.
   final List<T> data;
@@ -133,8 +133,9 @@ sealed class Series<T> {
 
   /// Resolves [data] through [yAccessor] into plain magnitudes (used by
   /// radial series, where there is no x).
-  List<double> resolveValues() =>
-      <double>[for (final datum in data) yAccessor(datum)];
+  List<double> resolveValues() => <double>[
+    for (final datum in data) yAccessor(datum),
+  ];
 
   /// Resolves per-point morph identities, or null when [pointIdAccessor]
   /// is not set.

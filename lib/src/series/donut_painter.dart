@@ -64,8 +64,9 @@ class DonutSeriesPainter extends SeriesPainter {
     final bounds = space.plotArea;
     final center = bounds.center;
     final maxOuter = math.max(1.0, bounds.shortestSide / 2);
-    final outer =
-        style.radius == null ? maxOuter : style.radius!.clamp(1.0, maxOuter);
+    final outer = style.radius == null
+        ? maxOuter
+        : style.radius!.clamp(1.0, maxOuter);
     final inner = (outer * style.cutout).clamp(0.0, outer - 1);
 
     // Entrance: segments sweep in clockwise from the start angle.
@@ -187,10 +188,7 @@ class DonutSeriesPainter extends SeriesPainter {
       along(outerEnd, innerEnd).dx,
       along(outerEnd, innerEnd).dy,
     );
-    path.lineTo(
-      along(innerEnd, outerEnd).dx,
-      along(innerEnd, outerEnd).dy,
-    );
+    path.lineTo(along(innerEnd, outerEnd).dx, along(innerEnd, outerEnd).dy);
     path.quadraticBezierTo(
       innerEnd.dx,
       innerEnd.dy,

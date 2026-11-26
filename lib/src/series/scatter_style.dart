@@ -6,11 +6,7 @@ import 'package:meta/meta.dart';
 @immutable
 class ScatterStyle {
   /// Creates a scatter style. Every parameter has an opinionated default.
-  const ScatterStyle({
-    this.radius = 4,
-    this.opacity = 0.85,
-    this.color,
-  });
+  const ScatterStyle({this.radius = 4, this.opacity = 0.85, this.color});
 
   /// Marker radius in logical pixels.
   final double radius;

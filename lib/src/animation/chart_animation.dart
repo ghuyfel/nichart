@@ -49,11 +49,11 @@ class ChartAnimation {
 
   /// Disables all chart motion.
   const ChartAnimation.none()
-      : duration = Duration.zero,
-        morphDuration = Duration.zero,
-        curve = Curves.linear,
-        entrance = false,
-        morph = false;
+    : duration = Duration.zero,
+      morphDuration = Duration.zero,
+      curve = Curves.linear,
+      entrance = false,
+      morph = false;
 
   /// Length of the entrance animation.
   final Duration duration;

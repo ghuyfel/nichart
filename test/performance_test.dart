@@ -2,8 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 import 'package:nichart/src/core/chart_layers.dart';
 
@@ -72,12 +72,13 @@ void main() {
 
   group('large series', () {
     List<DataPoint> bigData(int n) => [
-          for (var i = 0; i < n; i++)
-            DataPoint(i.toDouble(), ((i * 37) % 997) * 1.0),
-        ];
+      for (var i = 0; i < n; i++)
+        DataPoint(i.toDouble(), ((i * 37) % 997) * 1.0),
+    ];
 
-    testWidgets('20k-point line renders with auto downsampling',
-        (tester) async {
+    testWidgets('20k-point line renders with auto downsampling', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -121,8 +122,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('5k-point scatter renders via raw point batches',
-        (tester) async {
+    testWidgets('5k-point scatter renders via raw point batches', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -149,8 +151,9 @@ void main() {
   });
 
   group('layered repaint', () {
-    testWidgets('moving the crosshair repaints ONLY the interaction layer',
-        (tester) async {
+    testWidgets('moving the crosshair repaints ONLY the interaction layer', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -189,8 +192,9 @@ void main() {
           (w) => w is ChartLayerWidget && w.kind == ChartLayerKind.data,
         ),
       );
-      final interactionLayer =
-          tester.renderObject(find.byType(ChartInteractionWidget));
+      final interactionLayer = tester.renderObject(
+        find.byType(ChartInteractionWidget),
+      );
 
       // All three are compositor repaint boundaries.
       expect(backgroundLayer.isRepaintBoundary, isTrue);
@@ -209,12 +213,21 @@ void main() {
       // dispatched synchronously, so the dirty flags are observable before
       // the next pump.
       await gesture.moveTo(center + const Offset(80, 0));
-      expect(interactionLayer.debugNeedsPaint, isTrue,
-          reason: 'crosshair move must repaint the interaction layer');
-      expect(dataLayer.debugNeedsPaint, isFalse,
-          reason: 'crosshair move must NOT repaint the series');
-      expect(backgroundLayer.debugNeedsPaint, isFalse,
-          reason: 'crosshair move must NOT repaint the grid');
+      expect(
+        interactionLayer.debugNeedsPaint,
+        isTrue,
+        reason: 'crosshair move must repaint the interaction layer',
+      );
+      expect(
+        dataLayer.debugNeedsPaint,
+        isFalse,
+        reason: 'crosshair move must NOT repaint the series',
+      );
+      expect(
+        backgroundLayer.debugNeedsPaint,
+        isFalse,
+        reason: 'crosshair move must NOT repaint the grid',
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
     });

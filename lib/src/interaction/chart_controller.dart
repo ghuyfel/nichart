@@ -9,7 +9,7 @@ import 'package:flutter/scheduler.dart';
 class DomainWindow {
   /// Creates a window spanning `[min, max]`.
   const DomainWindow({required this.min, required this.max})
-      : assert(min <= max, 'min must be ≤ max');
+    : assert(min <= max, 'min must be ≤ max');
 
   /// Lower bound of the visible domain.
   final double min;
@@ -91,9 +91,9 @@ class ChartController extends ChangeNotifier {
 
   /// Sets the visible x window of a time axis.
   void setXDomainTime(DateTime min, DateTime max) => setXDomain(
-        min.millisecondsSinceEpoch.toDouble(),
-        max.millisecondsSinceEpoch.toDouble(),
-      );
+    min.millisecondsSinceEpoch.toDouble(),
+    max.millisecondsSinceEpoch.toDouble(),
+  );
 
   /// Sets the visible y window (domain units).
   void setYDomain(double min, double max) {

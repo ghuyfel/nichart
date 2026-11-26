@@ -1,8 +1,8 @@
 @Tags(<String>['golden'])
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 const Size _chartSize = Size(600, 400);
@@ -37,26 +37,26 @@ Widget _host(Widget chart, {required Brightness brightness}) {
 }
 
 List<DataPoint> get _thisPeriod => const [
-      DataPoint(0, 120),
-      DataPoint(1, 180),
-      DataPoint(2, 95),
-      DataPoint(3, 240),
-      DataPoint(4, 205),
-      DataPoint(5, 330),
-      DataPoint(6, 290),
-      DataPoint(7, 410),
-    ];
+  DataPoint(0, 120),
+  DataPoint(1, 180),
+  DataPoint(2, 95),
+  DataPoint(3, 240),
+  DataPoint(4, 205),
+  DataPoint(5, 330),
+  DataPoint(6, 290),
+  DataPoint(7, 410),
+];
 
 List<DataPoint> get _lastPeriod => const [
-      DataPoint(0, 140),
-      DataPoint(1, 130),
-      DataPoint(2, 160),
-      DataPoint(3, 150),
-      DataPoint(4, 235),
-      DataPoint(5, 260),
-      DataPoint(6, 305),
-      DataPoint(7, 300),
-    ];
+  DataPoint(0, 140),
+  DataPoint(1, 130),
+  DataPoint(2, 160),
+  DataPoint(3, 150),
+  DataPoint(4, 235),
+  DataPoint(5, 260),
+  DataPoint(6, 305),
+  DataPoint(7, 300),
+];
 
 Future<void> _expectGolden(
   WidgetTester tester,
@@ -130,8 +130,9 @@ void main() {
     );
   });
 
-  testWidgets('three palette series, linear interpolation — light',
-      (tester) async {
+  testWidgets('three palette series, linear interpolation — light', (
+    tester,
+  ) async {
     await _expectGolden(
       tester,
       Chart(
@@ -162,9 +163,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF5B7CFA),
-          ),
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF5B7CFA)),
         ),
         home: Scaffold(
           body: Center(

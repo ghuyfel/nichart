@@ -34,8 +34,11 @@ void main() {
         final hi = math.max(points[i].dy, points[i + 1].dy) + 1e-9;
         for (var s = 0; s <= 100; s++) {
           final y = hermiteY(points[i], points[i + 1], m[i], m[i + 1], s / 100);
-          expect(y, inInclusiveRange(lo, hi),
-              reason: 'segment $i overshoots at t=${s / 100}');
+          expect(
+            y,
+            inInclusiveRange(lo, hi),
+            reason: 'segment $i overshoots at t=${s / 100}',
+          );
         }
       }
     });
@@ -63,10 +66,14 @@ void main() {
       expect(m[1], 0);
       expect(m[2], 0);
       for (var s = 0; s <= 50; s++) {
-        expect(hermiteY(points[0], points[1], m[0], m[1], s / 50),
-            moreOrLessEquals(5));
-        expect(hermiteY(points[1], points[2], m[1], m[2], s / 50),
-            moreOrLessEquals(5));
+        expect(
+          hermiteY(points[0], points[1], m[0], m[1], s / 50),
+          moreOrLessEquals(5),
+        );
+        expect(
+          hermiteY(points[1], points[2], m[1], m[2], s / 50),
+          moreOrLessEquals(5),
+        );
       }
     });
 
@@ -88,8 +95,11 @@ void main() {
     });
 
     test('duplicate x values do not divide by zero', () {
-      final m = monotoneTangents(
-          const <Offset>[Offset(0, 0), Offset(0, 5), Offset(1, 6)]);
+      final m = monotoneTangents(const <Offset>[
+        Offset(0, 0),
+        Offset(0, 5),
+        Offset(1, 6),
+      ]);
       expect(m.every((t) => t.isFinite), isTrue);
     });
   });

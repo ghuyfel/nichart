@@ -39,8 +39,8 @@ class Sparkline extends StatelessWidget {
     this.area = const AreaFill.gradient(opacity: 0.18),
     this.theme,
     this.semanticLabel,
-  })  : _mode = _SparklineMode.line,
-        emphasizeLast = false;
+  }) : _mode = _SparklineMode.line,
+       emphasizeLast = false;
 
   /// Creates a mini bar sparkline over [data].
   ///
@@ -53,10 +53,10 @@ class Sparkline extends StatelessWidget {
     this.emphasizeLast = false,
     this.theme,
     this.semanticLabel,
-  })  : _mode = _SparklineMode.bars,
-        strokeWidth = 0,
-        smooth = false,
-        area = null;
+  }) : _mode = _SparklineMode.bars,
+       strokeWidth = 0,
+       smooth = false,
+       area = null;
 
   final _SparklineMode _mode;
 
@@ -138,10 +138,7 @@ class _RawSparkline extends LeafRenderObjectWidget {
   }
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderSparkline renderObject,
-  ) {
+  void updateRenderObject(BuildContext context, _RenderSparkline renderObject) {
     renderObject
       ..values = values
       ..mode = mode
@@ -156,22 +153,15 @@ class _RawSparkline extends LeafRenderObjectWidget {
 
 class _RenderSparkline extends RenderBox {
   _RenderSparkline({
-    required List<double> values,
-    required _SparklineMode mode,
-    required ChartTheme theme,
-    required Color? color,
-    required double strokeWidth,
-    required bool smooth,
-    required AreaFill? area,
-    required bool emphasizeLast,
-  })  : _values = values,
-        _mode = mode,
-        _theme = theme,
-        _color = color,
-        _strokeWidth = strokeWidth,
-        _smooth = smooth,
-        _area = area,
-        _emphasizeLast = emphasizeLast;
+    required this._values,
+    required this._mode,
+    required this._theme,
+    required this._color,
+    required this._strokeWidth,
+    required this._smooth,
+    required this._area,
+    required this._emphasizeLast,
+  });
 
   List<double> _values;
   set values(List<double> value) {
@@ -284,8 +274,9 @@ class _RenderSparkline extends RenderBox {
           ],
           style: LineStyle(
             strokeWidth: _strokeWidth,
-            interpolation:
-                _smooth ? LineInterpolation.monotone : LineInterpolation.linear,
+            interpolation: _smooth
+                ? LineInterpolation.monotone
+                : LineInterpolation.linear,
             area: _area,
           ),
           seriesColor: color,

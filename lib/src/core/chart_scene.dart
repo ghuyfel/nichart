@@ -626,15 +626,16 @@ class ChartScene {
   void _snapTick(Duration timestamp) {
     if (!_snapActive) return;
     _snapStartTime ??= timestamp;
-    final t = ((timestamp - _snapStartTime!).inMicroseconds /
-            _kSnapDuration.inMicroseconds)
-        .clamp(0.0, 1.0);
+    final t =
+        ((timestamp - _snapStartTime!).inMicroseconds /
+                _kSnapDuration.inMicroseconds)
+            .clamp(0.0, 1.0);
     final eased = Curves.easeOutCubic.transform(t);
 
     DomainWindow lerp(DomainWindow from, DomainWindow to) => DomainWindow(
-          min: from.min + (to.min - from.min) * eased,
-          max: from.max + (to.max - from.max) * eased,
-        );
+      min: from.min + (to.min - from.min) * eased,
+      max: from.max + (to.max - from.max) * eased,
+    );
     if (_snapFromX != null && _snapToX != null) {
       _xWindow = lerp(_snapFromX!, _snapToX!);
     }
@@ -819,23 +820,25 @@ class ChartScene {
         _interactionChanged.pulse();
         return;
       }
-      _setHover(ChartHoverInfo(
-        position: position,
-        x: index.toDouble(),
-        xPixel: position.dx,
-        xLabel: _donutLabels[index],
-        points: <HoveredPoint>[
-          HoveredPoint(
-            seriesIndex: 0,
-            seriesId: _series.first.id,
-            seriesLabel: _donutLabels[index],
-            color: theme.palette[index % theme.palette.length],
-            x: index.toDouble(),
-            y: _donutValues[index],
-            pixel: position,
-          ),
-        ],
-      ));
+      _setHover(
+        ChartHoverInfo(
+          position: position,
+          x: index.toDouble(),
+          xPixel: position.dx,
+          xLabel: _donutLabels[index],
+          points: <HoveredPoint>[
+            HoveredPoint(
+              seriesIndex: 0,
+              seriesId: _series.first.id,
+              seriesLabel: _donutLabels[index],
+              color: theme.palette[index % theme.palette.length],
+              x: index.toDouble(),
+              y: _donutValues[index],
+              pixel: position,
+            ),
+          ],
+        ),
+      );
       return;
     }
     if (_crosshair == null && _tooltip == null) return;
@@ -877,30 +880,34 @@ class ChartScene {
           (space.xToPixel(nearest.dx) - snappedPixel).abs() > 12) {
         continue;
       }
-      points.add(HoveredPoint(
-        seriesIndex: i,
-        seriesId: _series[i].id,
-        seriesLabel: _series[i].label,
-        color: i < _seriesColors.length
-            ? _seriesColors[i]
-            : theme.palette[i % theme.palette.length],
-        x: nearest.dx,
-        y: nearest.dy,
-        pixel: space.toPixel(nearest),
-      ));
+      points.add(
+        HoveredPoint(
+          seriesIndex: i,
+          seriesId: _series[i].id,
+          seriesLabel: _series[i].label,
+          color: i < _seriesColors.length
+              ? _seriesColors[i]
+              : theme.palette[i % theme.palette.length],
+          x: nearest.dx,
+          y: nearest.dy,
+          pixel: space.toPixel(nearest),
+        ),
+      );
     }
     if (points.isEmpty) {
       _setHover(null);
       return;
     }
 
-    _setHover(ChartHoverInfo(
-      position: position,
-      x: bestX,
-      xPixel: snappedPixel,
-      xLabel: (_hoverXFormatter ?? (v) => formatTickLabel(v, 0.01))(bestX),
-      points: points,
-    ));
+    _setHover(
+      ChartHoverInfo(
+        position: position,
+        x: bestX,
+        xPixel: snappedPixel,
+        xLabel: (_hoverXFormatter ?? (v) => formatTickLabel(v, 0.01))(bestX),
+        points: points,
+      ),
+    );
   }
 
   double _pixelToDomainX(double px, CoordinateSpace space) {
@@ -961,8 +968,9 @@ class ChartScene {
     _tooltipLayout?.dispose();
     _tooltipLayout = null;
     if (info != null && _tooltip != null && _tooltip!.builder == null) {
-      _tooltipLayout =
-          _radial ? _buildDonutTooltipLayout(info) : _buildTooltipLayout(info);
+      _tooltipLayout = _radial
+          ? _buildDonutTooltipLayout(info)
+          : _buildTooltipLayout(info);
     }
     onHoverChanged?.call(info);
     _interactionChanged.pulse();
@@ -980,19 +988,14 @@ class ChartScene {
     final point = info.points.first;
     final share = _donutTotal <= 0
         ? ''
-        : '${(point.y / _donutTotal * 100).toStringAsFixed(
-            point.y / _donutTotal < 0.1 ? 1 : 0,
-          )}%';
-    return _TooltipLayout(
-      _layoutText(info.xLabel, headerStyle),
-      <_TooltipRow>[
-        _TooltipRow(
-          point.color,
-          _layoutText(format(point.y), style),
-          _layoutText(share, valueStyle),
-        ),
-      ],
-    );
+        : '${(point.y / _donutTotal * 100).toStringAsFixed(point.y / _donutTotal < 0.1 ? 1 : 0)}%';
+    return _TooltipLayout(_layoutText(info.xLabel, headerStyle), <_TooltipRow>[
+      _TooltipRow(
+        point.color,
+        _layoutText(format(point.y), style),
+        _layoutText(share, valueStyle),
+      ),
+    ]);
   }
 
   _TooltipLayout _buildTooltipLayout(ChartHoverInfo info) {
@@ -1002,20 +1005,14 @@ class ChartScene {
     );
     final valueStyle = style.copyWith(fontWeight: FontWeight.w600);
     final format = _tooltip?.valueFormatter ?? (v) => formatTickLabel(v, 0.01);
-    return _TooltipLayout(
-      _layoutText(info.xLabel, headerStyle),
-      <_TooltipRow>[
-        for (final p in info.points)
-          _TooltipRow(
-            p.color,
-            _layoutText(
-              p.seriesLabel ?? 'Series ${p.seriesIndex + 1}',
-              style,
-            ),
-            _layoutText(format(p.y), valueStyle),
-          ),
-      ],
-    );
+    return _TooltipLayout(_layoutText(info.xLabel, headerStyle), <_TooltipRow>[
+      for (final p in info.points)
+        _TooltipRow(
+          p.color,
+          _layoutText(p.seriesLabel ?? 'Series ${p.seriesIndex + 1}', style),
+          _layoutText(format(p.y), valueStyle),
+        ),
+    ]);
   }
 
   // --------------------------------------------------------------------
@@ -1219,9 +1216,7 @@ class ChartScene {
     }
     _resolved = resolved;
     _categories = categories;
-    _pointIds = <List<String>?>[
-      for (final s in _series) s.resolvePointIds(),
-    ];
+    _pointIds = <List<String>?>[for (final s in _series) s.resolvePointIds()];
 
     _xSorted = <bool>[
       for (final points in resolved)
@@ -1238,13 +1233,16 @@ class ChartScene {
       for (var i = 0; i < _series.length; i++)
         if (_series[i] is BarSeries) i,
     ];
-    _stacked = _barIndices.isNotEmpty &&
+    _stacked =
+        _barIndices.isNotEmpty &&
         (_series[_barIndices.first] as BarSeries).arrangement ==
             BarArrangement.stacked;
     assert(
-      _barIndices.every((i) =>
-          ((_series[i] as BarSeries).arrangement == BarArrangement.stacked) ==
-          _stacked),
+      _barIndices.every(
+        (i) =>
+            ((_series[i] as BarSeries).arrangement == BarArrangement.stacked) ==
+            _stacked,
+      ),
       'All BarSeries in a chart must use the same BarArrangement.',
     );
 
@@ -1258,8 +1256,11 @@ class ChartScene {
     _stackMax = null;
     if (_barIndices.isNotEmpty) {
       if (_stacked) {
-        final (lo, hi) =
-            _buildStackedEntries(_barIndices, resolved, into: barEntries);
+        final (lo, hi) = _buildStackedEntries(
+          _barIndices,
+          resolved,
+          into: barEntries,
+        );
         _stackMin = lo;
         _stackMax = hi;
       } else {
@@ -1295,13 +1296,15 @@ class ChartScene {
     if (stackMax != null) yMax = math.max(yMax ?? stackMax, stackMax);
 
     // Bars and areas are anchored at zero — their y domain must include it.
-    _zeroAnchored = _series.any((s) => switch (s) {
-          BarSeries() => true,
-          AreaSeries() => true,
-          LineSeries(:final style) => style.area != null,
-          ScatterSeries() => false,
-          DonutSeries() => false,
-        });
+    _zeroAnchored = _series.any(
+      (s) => switch (s) {
+        BarSeries() => true,
+        AreaSeries() => true,
+        LineSeries(:final style) => style.area != null,
+        ScatterSeries() => false,
+        DonutSeries() => false,
+      },
+    );
     if (_zeroAnchored && yMin != null && yMax != null) {
       yMin = math.min(yMin, 0);
       yMax = math.max(yMax, 0);
@@ -1353,11 +1356,11 @@ class ChartScene {
     final Scale<double> xScaleD;
     switch (xAxis) {
       case NumericAxis(
-          :final min,
-          :final max,
-          :final ticks,
-          :final tickFormatter
-        ):
+        :final min,
+        :final max,
+        :final ticks,
+        :final tickFormatter,
+      ):
         var scale = NumericScale.fromExtent(
           _xMin ?? 0,
           _xMax ?? 1,
@@ -1408,9 +1411,8 @@ class ChartScene {
         );
         final format =
             tickFormatter ?? (DateTime t) => formatTimeTick(t, granularity);
-        _hoverXFormatter = (v) => format(
-              DateTime.fromMillisecondsSinceEpoch(v.round()),
-            );
+        _hoverXFormatter = (v) =>
+            format(DateTime.fromMillisecondsSinceEpoch(v.round()));
         _xLabels = <_TickLabel>[
           for (final tick in ticks)
             _TickLabel(
@@ -1482,9 +1484,11 @@ class ChartScene {
     for (final label in _xLabels) {
       xLabelHeight = math.max(xLabelHeight, label.painter.height);
     }
-    final left = (_yLabels.isEmpty ? 0.0 : maxYLabelWidth + _kYLabelGap) +
+    final left =
+        (_yLabels.isEmpty ? 0.0 : maxYLabelWidth + _kYLabelGap) +
         (_yTitle == null ? 0.0 : _yTitle!.height + _kXLabelGap);
-    final bottom = (_xLabels.isEmpty ? 0.0 : xLabelHeight + _kXLabelGap) +
+    final bottom =
+        (_xLabels.isEmpty ? 0.0 : xLabelHeight + _kXLabelGap) +
         (_xTitle == null ? 0.0 : _xTitle!.height + 6);
     final right = math.max(
       8.0,
@@ -1542,7 +1546,7 @@ class ChartScene {
     final order = <int>[
       for (var i = 0; i < _series.length; i++)
         if (i != emphasizedSeries) i,
-      if (emphasizedSeries != null) emphasizedSeries,
+      ?emphasizedSeries,
     ];
     _painters = <SeriesPainter>[
       for (final i in order)
@@ -1550,8 +1554,9 @@ class ChartScene {
           final display = _displayPoints(i, plot.width);
           // Sliced/downsampled points no longer align index-wise with the
           // captured morph source — skip morphing for those series.
-          final morphFrom =
-              identical(display, resolved[i]) ? _alignedPointSources[i] : null;
+          final morphFrom = identical(display, resolved[i])
+              ? _alignedPointSources[i]
+              : null;
           return _createPainter(
             _series[i],
             display,
@@ -1594,8 +1599,9 @@ class ChartScene {
     // the painter (target values — hovering mid-morph snaps to targets).
     _donutCenter = plot.center;
     final maxOuter = math.max(1.0, plot.shortestSide / 2);
-    _donutOuter =
-        style.radius == null ? maxOuter : style.radius!.clamp(1.0, maxOuter);
+    _donutOuter = style.radius == null
+        ? maxOuter
+        : style.radius!.clamp(1.0, maxOuter);
     _donutInner = (_donutOuter * style.cutout).clamp(0.0, _donutOuter - 1);
     _donutStartAngle = style.startAngle;
     _donutGap = style.gap;
@@ -1735,10 +1741,7 @@ class ChartScene {
 
   /// X-aligns captured bar segments to [target]; bars at new x positions
   /// grow from a zero-height segment.
-  List<BarEntry>? _alignEntries(
-    List<BarEntry>? source,
-    List<BarEntry> target,
-  ) {
+  List<BarEntry>? _alignEntries(List<BarEntry>? source, List<BarEntry> target) {
     if (source == null || target.isEmpty) return null;
     final byX = <double, BarEntry>{for (final e in source) e.x: e};
     return <BarEntry>[
@@ -1754,8 +1757,7 @@ class ChartScene {
       for (final si in barIndices)
         for (final p in resolved[si])
           if (p.dx.isFinite) p.dx,
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     var gap = double.infinity;
     for (var i = 1; i < xs.length; i++) {
       final d = xs[i] - xs[i - 1];
@@ -1809,7 +1811,8 @@ class ChartScene {
             from: temp[si]![k].$2,
             to: temp[si]![k].$3,
             index: temp[si]![k].$4,
-            dataEndRounded: topPos[temp[si]![k].$1] == (si, k) ||
+            dataEndRounded:
+                topPos[temp[si]![k].$1] == (si, k) ||
                 topNeg[temp[si]![k].$1] == (si, k),
             insetBase: temp[si]![k].$2 != 0,
           ),
@@ -2052,10 +2055,7 @@ class ChartScene {
     for (final label in _yLabels) {
       final painter = label.painter;
       final y = space.yToPixel(label.value) - painter.height / 2;
-      painter.paint(
-        canvas,
-        Offset(plot.left - _kYLabelGap - painter.width, y),
-      );
+      painter.paint(canvas, Offset(plot.left - _kYLabelGap - painter.width, y));
     }
 
     // X tick labels: centered under the tick, decimated to avoid collisions

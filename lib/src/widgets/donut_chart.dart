@@ -95,8 +95,10 @@ class DonutChart extends StatelessWidget {
                         // plot is the box deflated by 4 px on each side.
                         final maxOuter = math.max(
                           1.0,
-                          (math.min(constraints.maxWidth,
-                                      constraints.maxHeight) -
+                          (math.min(
+                                    constraints.maxWidth,
+                                    constraints.maxHeight,
+                                  ) -
                                   8) /
                               2,
                         );
@@ -107,10 +109,7 @@ class DonutChart extends StatelessWidget {
                         final inner = outer * style.cutout;
                         // Square inscribed in the hole, with a little
                         // margin so text clears the ring's inner edge.
-                        final side = math.max(
-                          0.0,
-                          inner * math.sqrt2 * 0.92,
-                        );
+                        final side = math.max(0.0, inner * math.sqrt2 * 0.92);
                         return SizedBox(
                           width: side,
                           height: side,

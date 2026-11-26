@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0
+
+Migrates off the deprecated `package:flutter/material.dart` to the
+official `package:material_ui/material_ui.dart` (Material was moved out
+of the core framework after Flutter 3.47). No API changes in nichart
+itself.
+
+- Requires Flutter ≥ 3.47 / Dart ≥ 3.13, and adds a dependency on
+  `material_ui ^1.11.1` — hence the minor version bump.
+- If your app still runs on the legacy in-framework Material (an old
+  `MaterialApp`/`ThemeData`), charts can no longer see that theme and
+  fall back to defaults; either migrate your app
+  (`dart fix --apply --code=migrate_design_widgets`), wrap charts in
+  `MaterialUiCompatibilityBridge`, or pass `theme:`/`ChartThemeScope`
+  explicitly.
+
 ## 1.0.2
 
 - README: animated previews (entrance, data morphing, crosshair +

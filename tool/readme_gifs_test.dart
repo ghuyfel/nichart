@@ -14,11 +14,11 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 const Size _canvas = Size(640, 360);
@@ -51,14 +51,22 @@ const _lastWeek = [
 ];
 
 List<CategoryPoint> _bars(int generation) => [
-      for (final (i, day)
-          in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexed)
-        CategoryPoint(day, 6 + ((i * 29 + generation * 41) % 31).toDouble()),
-    ];
+  for (final (i, day) in const [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ].indexed)
+    CategoryPoint(day, 6 + ((i * 29 + generation * 41) % 31).toDouble()),
+];
 
 Future<void> _loadRoboto(WidgetTester tester) async {
   await tester.runAsync(() async {
-    final root = Platform.environment['FLUTTER_ROOT'] ??
+    final root =
+        Platform.environment['FLUTTER_ROOT'] ??
         '${Platform.environment['USERPROFILE']}\\flutter';
     final fonts = Directory('$root\\bin\\cache\\artifacts\\material_fonts');
     final candidates = ['roboto-regular.ttf', 'roboto-medium.ttf'];
@@ -153,107 +161,103 @@ Future<void> _writeGif(
       ..writeAsBytesSync(bytes);
     // Emitted so the runner log shows what was produced.
     // ignore: avoid_print
-    print('doc/gifs/$name.gif — ${frames.length} frames, '
-        '${(bytes.length / 1024).round()} KB');
+    print(
+      'doc/gifs/$name.gif — ${frames.length} frames, '
+      '${(bytes.length / 1024).round()} KB',
+    );
   });
 }
 
 void main() {
-  testWidgets(
-    'generate README gifs',
-    (tester) async {
-      await _loadRoboto(tester);
-      final theme = _gifTheme();
+  testWidgets('generate README gifs', (tester) async {
+    await _loadRoboto(tester);
+    final theme = _gifTheme();
 
-      // ---- hero.gif: entrance animation of the signature look. --------
-      var frames = <img.Image>[];
-      await tester.pumpWidget(
-        _host(
-          Chart(
-            theme: theme,
-            axes: const ChartAxes.cartesian(y: NumericAxis(min: 0)),
-            series: [
-              LineSeries<DataPoint>(
-                data: _thisWeek,
-                style: const LineStyle(area: AreaFill.gradient()),
-              ),
-              LineSeries<DataPoint>(
-                data: _lastWeek,
-                style: const LineStyle.context(),
-              ),
-            ],
-          ),
-        ),
-      );
-      frames.add(await _capture(tester));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(_frame);
-        frames.add(await _capture(tester));
-      }
-      await tester.pumpAndSettle();
-      frames.add(await _capture(tester));
-      await _writeGif(tester, 'hero', frames);
-
-      // ---- morph.gif: bars re-shuffling through three datasets. -------
-      frames = <img.Image>[];
-      Widget barChart(int generation) => _host(
-            Chart(
-              theme: theme,
-              series: [BarSeries<CategoryPoint>(data: _bars(generation))],
+    // ---- hero.gif: entrance animation of the signature look. --------
+    var frames = <img.Image>[];
+    await tester.pumpWidget(
+      _host(
+        Chart(
+          theme: theme,
+          axes: const ChartAxes.cartesian(y: NumericAxis(min: 0)),
+          series: [
+            LineSeries<DataPoint>(
+              data: _thisWeek,
+              style: const LineStyle(area: AreaFill.gradient()),
             ),
-          );
-      await tester.pumpWidget(barChart(0));
-      await tester.pumpAndSettle();
-      for (final generation in [1, 2, 0]) {
-        for (var i = 0; i < 6; i++) {
-          frames.add(await _capture(tester)); // Hold before each shuffle.
-        }
-        await tester.pumpWidget(barChart(generation));
-        for (var i = 0; i < 15; i++) {
-          await tester.pump(_frame);
-          frames.add(await _capture(tester));
-        }
-        await tester.pumpAndSettle();
-      }
-      await _writeGif(tester, 'morph', frames, lastFrameCs: 120);
-
-      // ---- interact.gif: crosshair + tooltip scrubbing. ----------------
-      frames = <img.Image>[];
-      await tester.pumpWidget(
-        _host(
-          Chart(
-            theme: theme,
-            series: [
-              LineSeries<DataPoint>(data: _thisWeek, label: 'This week'),
-              LineSeries<DataPoint>(
-                data: _lastWeek,
-                label: 'Last week',
-                style: const LineStyle.context(),
-              ),
-            ],
-          ),
+            LineSeries<DataPoint>(
+              data: _lastWeek,
+              style: const LineStyle.context(),
+            ),
+          ],
         ),
-      );
-      await tester.pumpAndSettle();
-      final rect = tester.getRect(find.byKey(_boundaryKey));
-      final y = rect.center.dy + 20;
-      final gesture = await tester.createGesture(
-        kind: PointerDeviceKind.mouse,
-      );
-      await gesture.addPointer(location: Offset.zero);
-      addTearDown(gesture.removePointer);
-      const steps = 26;
-      for (var i = 0; i <= steps; i++) {
-        final x = rect.left + 90 + (rect.width - 160) * i / steps;
-        await gesture.moveTo(Offset(x, y));
-        await tester.pump(_frame);
-        frames.add(await _capture(tester));
-      }
-      await gesture.moveTo(Offset.zero); // Leave: tooltip fades for loop.
+      ),
+    );
+    frames.add(await _capture(tester));
+    for (var i = 0; i < 20; i++) {
       await tester.pump(_frame);
       frames.add(await _capture(tester));
-      await _writeGif(tester, 'interact', frames, lastFrameCs: 80);
-    },
-    timeout: const Timeout(Duration(minutes: 10)),
-  );
+    }
+    await tester.pumpAndSettle();
+    frames.add(await _capture(tester));
+    await _writeGif(tester, 'hero', frames);
+
+    // ---- morph.gif: bars re-shuffling through three datasets. -------
+    frames = <img.Image>[];
+    Widget barChart(int generation) => _host(
+      Chart(
+        theme: theme,
+        series: [BarSeries<CategoryPoint>(data: _bars(generation))],
+      ),
+    );
+    await tester.pumpWidget(barChart(0));
+    await tester.pumpAndSettle();
+    for (final generation in [1, 2, 0]) {
+      for (var i = 0; i < 6; i++) {
+        frames.add(await _capture(tester)); // Hold before each shuffle.
+      }
+      await tester.pumpWidget(barChart(generation));
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(_frame);
+        frames.add(await _capture(tester));
+      }
+      await tester.pumpAndSettle();
+    }
+    await _writeGif(tester, 'morph', frames, lastFrameCs: 120);
+
+    // ---- interact.gif: crosshair + tooltip scrubbing. ----------------
+    frames = <img.Image>[];
+    await tester.pumpWidget(
+      _host(
+        Chart(
+          theme: theme,
+          series: [
+            LineSeries<DataPoint>(data: _thisWeek, label: 'This week'),
+            LineSeries<DataPoint>(
+              data: _lastWeek,
+              label: 'Last week',
+              style: const LineStyle.context(),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(find.byKey(_boundaryKey));
+    final y = rect.center.dy + 20;
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    addTearDown(gesture.removePointer);
+    const steps = 26;
+    for (var i = 0; i <= steps; i++) {
+      final x = rect.left + 90 + (rect.width - 160) * i / steps;
+      await gesture.moveTo(Offset(x, y));
+      await tester.pump(_frame);
+      frames.add(await _capture(tester));
+    }
+    await gesture.moveTo(Offset.zero); // Leave: tooltip fades for loop.
+    await tester.pump(_frame);
+    frames.add(await _capture(tester));
+    await _writeGif(tester, 'interact', frames, lastFrameCs: 80);
+  }, timeout: const Timeout(Duration(minutes: 10)));
 }

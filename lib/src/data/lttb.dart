@@ -48,9 +48,10 @@ List<Offset> lttbDownsample(List<Offset> points, int threshold) {
     var maxArea = -1.0;
     var maxIndex = rangeStart;
     for (var j = rangeStart; j < rangeEnd; j++) {
-      final area = ((selected.dx - avgX) * (points[j].dy - selected.dy) -
-              (selected.dx - points[j].dx) * (avgY - selected.dy))
-          .abs();
+      final area =
+          ((selected.dx - avgX) * (points[j].dy - selected.dy) -
+                  (selected.dx - points[j].dx) * (avgY - selected.dy))
+              .abs();
       if (area > maxArea) {
         maxArea = area;
         maxIndex = j;

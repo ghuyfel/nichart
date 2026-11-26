@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
 
@@ -40,16 +40,16 @@ class ChartTheme {
 
   /// The default light theme.
   factory ChartTheme.light() => ChartTheme.fromColorScheme(
-        ColorScheme.fromSeed(seedColor: const Color(0xFF5B7CFA)),
-      );
+    ColorScheme.fromSeed(seedColor: const Color(0xFF5B7CFA)),
+  );
 
   /// The default dark theme.
   factory ChartTheme.dark() => ChartTheme.fromColorScheme(
-        ColorScheme.fromSeed(
-          seedColor: const Color(0xFF5B7CFA),
-          brightness: Brightness.dark,
-        ),
-      );
+    ColorScheme.fromSeed(
+      seedColor: const Color(0xFF5B7CFA),
+      brightness: Brightness.dark,
+    ),
+  );
 
   /// Derives a theme from a Material [ColorScheme].
   ///
@@ -183,18 +183,18 @@ class ChartTheme {
 
   @override
   int get hashCode => Object.hash(
-        brightness,
-        surfaceColor,
-        gridLineColor,
-        axisLineColor,
-        tickLabelStyle,
-        axisLabelStyle,
-        contextColor,
-        Object.hashAll(palette),
-        tooltipBackgroundColor,
-        tooltipTextStyle,
-        gridLineWidth,
-      );
+    brightness,
+    surfaceColor,
+    gridLineColor,
+    axisLineColor,
+    tickLabelStyle,
+    axisLabelStyle,
+    contextColor,
+    Object.hashAll(palette),
+    tooltipBackgroundColor,
+    tooltipTextStyle,
+    gridLineWidth,
+  );
 }
 
 /// Provides a [ChartTheme] to all charts below it in the tree.
@@ -207,11 +207,7 @@ class ChartTheme {
 /// ```
 class ChartThemeScope extends InheritedWidget {
   /// Creates a scope that overrides the chart theme for [child].
-  const ChartThemeScope({
-    super.key,
-    required this.theme,
-    required super.child,
-  });
+  const ChartThemeScope({super.key, required this.theme, required super.child});
 
   /// The theme charts below this widget will use.
   final ChartTheme theme;

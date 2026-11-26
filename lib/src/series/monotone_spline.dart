@@ -117,10 +117,7 @@ Path dashPath(Path source, List<double> pattern) {
       index++;
       if (draw && len > 0) {
         dest.addPath(
-          metric.extractPath(
-            distance,
-            math.min(distance + len, metric.length),
-          ),
+          metric.extractPath(distance, math.min(distance + len, metric.length)),
           Offset.zero,
         );
       }

@@ -12,8 +12,8 @@ import 'scale.dart';
 final class CategoryScale extends Scale<double> {
   /// Creates a scale over [categories], in display order.
   CategoryScale({required List<String> categories})
-      : assert(categories.isNotEmpty, 'categories must not be empty'),
-        categories = List<String>.unmodifiable(categories);
+    : assert(categories.isNotEmpty, 'categories must not be empty'),
+      categories = List<String>.unmodifiable(categories);
 
   /// The categories, left to right.
   final List<String> categories;

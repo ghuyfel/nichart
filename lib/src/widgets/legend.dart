@@ -72,10 +72,12 @@ class ChartLegend extends StatelessWidget {
         final s = series[i];
         final base = s.color ?? palette[i % palette.length];
         final color = switch (s) {
-          LineSeries(:final style) => style.color ??
-              (style.isContext ? resolvedTheme.contextColor : base),
-          AreaSeries(:final style) => style.color ??
-              (style.isContext ? resolvedTheme.contextColor : base),
+          LineSeries(:final style) =>
+            style.color ??
+                (style.isContext ? resolvedTheme.contextColor : base),
+          AreaSeries(:final style) =>
+            style.color ??
+                (style.isContext ? resolvedTheme.contextColor : base),
           BarSeries(:final style) => style.color ?? base,
           ScatterSeries(:final style) => style.color ?? base,
           DonutSeries() => base,

@@ -21,7 +21,7 @@ class SeriesEmphasis {
   /// Emphasizes the series with a matching [Series.id], or by [index] when
   /// no id matches. At least one of the two must be provided.
   const SeriesEmphasis({this.id, this.index, this.mutedOpacity = 0.3})
-      : assert(id != null || index != null, 'Provide id or index');
+    : assert(id != null || index != null, 'Provide id or index');
 
   /// The `Series.id` of the emphasized series.
   final String? id;

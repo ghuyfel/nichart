@@ -44,9 +44,9 @@ class LineStyle {
     this.strokeWidth = 1.5,
     this.interpolation = LineInterpolation.monotone,
     this.dashPattern = const <double>[6, 4],
-  })  : color = null,
-        area = null,
-        isContext = true;
+  }) : color = null,
+       area = null,
+       isContext = true;
 
   /// Stroke width in logical pixels.
   final double strokeWidth;
@@ -75,7 +75,8 @@ class LineStyle {
     if (other is! LineStyle) return false;
     final a = dashPattern;
     final b = other.dashPattern;
-    final dashEqual = identical(a, b) ||
+    final dashEqual =
+        identical(a, b) ||
         (a != null &&
             b != null &&
             a.length == b.length &&
@@ -95,11 +96,11 @@ class LineStyle {
 
   @override
   int get hashCode => Object.hash(
-        strokeWidth,
-        interpolation,
-        dashPattern == null ? null : Object.hashAll(dashPattern!),
-        color,
-        area,
-        isContext,
-      );
+    strokeWidth,
+    interpolation,
+    dashPattern == null ? null : Object.hashAll(dashPattern!),
+    color,
+    area,
+    isContext,
+  );
 }

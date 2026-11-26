@@ -164,22 +164,31 @@ class BarSeriesPainter extends SeriesPainter {
       }
       if (bottom - top < 0.5) continue;
 
-      final rect =
-          Rect.fromLTRB(cx - thickness / 2, top, cx + thickness / 2, bottom);
-      final radius = Radius.circular(math.min(
-        style.cornerRadius,
-        math.min(thickness / 2, bottom - top),
-      ));
+      final rect = Rect.fromLTRB(
+        cx - thickness / 2,
+        top,
+        cx + thickness / 2,
+        bottom,
+      );
+      final radius = Radius.circular(
+        math.min(style.cornerRadius, math.min(thickness / 2, bottom - top)),
+      );
 
       final RRect rrect;
       if (!e.dataEndRounded) {
         rrect = RRect.fromRectAndCorners(rect);
       } else if (positive) {
-        rrect =
-            RRect.fromRectAndCorners(rect, topLeft: radius, topRight: radius);
+        rrect = RRect.fromRectAndCorners(
+          rect,
+          topLeft: radius,
+          topRight: radius,
+        );
       } else {
-        rrect = RRect.fromRectAndCorners(rect,
-            bottomLeft: radius, bottomRight: radius);
+        rrect = RRect.fromRectAndCorners(
+          rect,
+          bottomLeft: radius,
+          bottomRight: radius,
+        );
       }
 
       final emphasized = emphasizedIndex;

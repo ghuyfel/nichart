@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 const Size _chartSize = Size(600, 400);
@@ -22,15 +22,15 @@ Widget _host(Widget chart) {
 }
 
 List<DataPoint> get _points => const [
-      DataPoint(0, 10),
-      DataPoint(1, 30),
-      DataPoint(2, 20),
-      DataPoint(3, 50),
-      DataPoint(4, 40),
-      DataPoint(5, 70),
-      DataPoint(6, 60),
-      DataPoint(7, 90),
-    ];
+  DataPoint(0, 10),
+  DataPoint(1, 30),
+  DataPoint(2, 20),
+  DataPoint(3, 50),
+  DataPoint(4, 40),
+  DataPoint(5, 70),
+  DataPoint(6, 60),
+  DataPoint(7, 90),
+];
 
 void main() {
   group('ChartController', () {
@@ -75,8 +75,9 @@ void main() {
   });
 
   group('hover / crosshair', () {
-    testWidgets('mouse hover shows the builder tooltip and exit hides it',
-        (tester) async {
+    testWidgets('mouse hover shows the builder tooltip and exit hides it', (
+      tester,
+    ) async {
       const tooltipKey = Key('custom-tooltip');
       ChartHoverInfo? lastInfo;
       await tester.pumpWidget(
@@ -122,8 +123,9 @@ void main() {
       expect(find.byKey(tooltipKey), findsNothing);
     });
 
-    testWidgets('touch drag scrubs the crosshair when pan/zoom is off',
-        (tester) async {
+    testWidgets('touch drag scrubs the crosshair when pan/zoom is off', (
+      tester,
+    ) async {
       const tooltipKey = Key('scrub-tooltip');
       await tester.pumpWidget(
         _host(
@@ -182,8 +184,9 @@ void main() {
   });
 
   group('pan/zoom', () {
-    testWidgets('controller domain moves the chart and drag pans it',
-        (tester) async {
+    testWidgets('controller domain moves the chart and drag pans it', (
+      tester,
+    ) async {
       final controller = ChartController();
       await tester.pumpWidget(
         _host(

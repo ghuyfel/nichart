@@ -55,7 +55,7 @@ const List<String> _months = <String>[
 final class TimeScale extends Scale<DateTime> {
   /// Creates a scale spanning `[min, max]`.
   TimeScale({required this.min, required this.max})
-      : assert(!max.isBefore(min), 'max must not be before min');
+    : assert(!max.isBefore(min), 'max must not be before min');
 
   /// Lower domain bound.
   final DateTime min;
@@ -150,19 +150,36 @@ TimeTicks timeTicks(DateTime min, DateTime max, {int targetTickCount = 6}) {
   DateTime tickAt(int i) {
     switch (granularity) {
       case TimeGranularity.second:
-        return DateTime(min.year, min.month, min.day, min.hour, min.minute,
-            (min.second ~/ amount) * amount + amount * i);
+        return DateTime(
+          min.year,
+          min.month,
+          min.day,
+          min.hour,
+          min.minute,
+          (min.second ~/ amount) * amount + amount * i,
+        );
       case TimeGranularity.minute:
-        return DateTime(min.year, min.month, min.day, min.hour,
-            (min.minute ~/ amount) * amount + amount * i);
+        return DateTime(
+          min.year,
+          min.month,
+          min.day,
+          min.hour,
+          (min.minute ~/ amount) * amount + amount * i,
+        );
       case TimeGranularity.hour:
-        return DateTime(min.year, min.month, min.day,
-            (min.hour ~/ amount) * amount + amount * i);
+        return DateTime(
+          min.year,
+          min.month,
+          min.day,
+          (min.hour ~/ amount) * amount + amount * i,
+        );
       case TimeGranularity.day:
         return DateTime(min.year, min.month, min.day + amount * i);
       case TimeGranularity.month:
         return DateTime(
-            min.year, ((min.month - 1) ~/ amount) * amount + 1 + amount * i);
+          min.year,
+          ((min.month - 1) ~/ amount) * amount + 1 + amount * i,
+        );
       case TimeGranularity.year:
         return DateTime((min.year ~/ amount) * amount + amount * i);
     }

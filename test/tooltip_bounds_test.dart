@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
 const _points = [
@@ -15,8 +15,9 @@ const _points = [
 ];
 
 void main() {
-  testWidgets('builder tooltip stays inside the chart near the right edge',
-      (tester) async {
+  testWidgets('builder tooltip stays inside the chart near the right edge', (
+    tester,
+  ) async {
     const tooltipKey = Key('tooltip');
     await tester.pumpWidget(
       MaterialApp(
@@ -64,10 +65,7 @@ void main() {
     await tester.pump();
     final topRect = tester.getRect(find.byKey(tooltipKey));
     expect(topRect.top, greaterThanOrEqualTo(chartRect.top - 0.001));
-    expect(
-      topRect.bottom,
-      lessThanOrEqualTo(chartRect.bottom + 0.001),
-    );
+    expect(topRect.bottom, lessThanOrEqualTo(chartRect.bottom + 0.001));
 
     await gesture.moveTo(Offset.zero);
     await tester.pump();

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 // CoordinateSpace is internal painter plumbing, not part of the public API.
 import 'package:nichart/src/core/coordinate_space.dart';
@@ -86,10 +86,7 @@ void main() {
     });
 
     test('custom types without accessors throw a helpful error', () {
-      expect(
-        () => LineSeries<String>(data: const ['a']),
-        throwsArgumentError,
-      );
+      expect(() => LineSeries<String>(data: const ['a']), throwsArgumentError);
     });
 
     test('custom accessors map domain models', () {

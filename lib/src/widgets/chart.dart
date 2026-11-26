@@ -74,22 +74,22 @@ class Chart extends StatelessWidget {
     ChartController? controller,
     String? semanticLabel,
   }) : this(
-          key: key,
-          series: <Series<Object?>>[
-            LineSeries<DataPoint>(
-              data: data,
-              label: label,
-              color: color,
-              style: style,
-            ),
-          ],
-          axes: axes,
-          theme: theme,
-          animation: animation,
-          interactions: interactions,
-          controller: controller,
-          semanticLabel: semanticLabel,
-        );
+         key: key,
+         series: <Series<Object?>>[
+           LineSeries<DataPoint>(
+             data: data,
+             label: label,
+             color: color,
+             style: style,
+           ),
+         ],
+         axes: axes,
+         theme: theme,
+         animation: animation,
+         interactions: interactions,
+         controller: controller,
+         semanticLabel: semanticLabel,
+       );
 
   /// The series to draw, painted in list order. Palette colors are
   /// assigned by position, in fixed order.
@@ -171,9 +171,7 @@ class Chart extends StatelessWidget {
     final first = series.first;
     if (first is DonutSeries && first.hasCategoryAccessor) {
       final segments = first.resolveCategoryPoints();
-      return 'Donut chart: ${segments.map(
-            (s) => '${s.$1} ${formatTickLabel(s.$2, 0.01)}',
-          ).join(', ')}';
+      return 'Donut chart: ${segments.map((s) => '${s.$1} ${formatTickLabel(s.$2, 0.01)}').join(', ')}';
     }
     final kind = switch (first) {
       LineSeries() => 'Line chart',
@@ -337,8 +335,9 @@ class _AnimatedChartState extends State<_AnimatedChart>
       ..tooltip = widget.tooltip
       ..panZoom = widget.panZoom
       ..controller = widget.controller
-      ..onHoverChanged =
-          tooltipBuilder == null ? null : (info) => _hoverInfo.value = info;
+      ..onHoverChanged = tooltipBuilder == null
+          ? null
+          : (info) => _hoverInfo.value = info;
     return ChartViewport(
       child: Stack(
         fit: StackFit.expand,

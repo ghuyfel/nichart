@@ -109,11 +109,7 @@ class LineSeriesPainter extends SeriesPainter {
     if (from == null || morph >= 1) return points;
     return <Offset>[
       for (var i = 0; i < points.length; i++)
-        Offset.lerp(
-          i < from.length ? from[i] : points[i],
-          points[i],
-          morph,
-        )!,
+        Offset.lerp(i < from.length ? from[i] : points[i], points[i], morph)!,
     ];
   }
 
@@ -172,12 +168,14 @@ class LineSeriesPainter extends SeriesPainter {
     if (frontier.isFinite) {
       // Entrance: only fill up to the revealed part of the stroke.
       canvas.save();
-      canvas.clipRect(Rect.fromLTRB(
-        space.plotArea.left - 8,
-        space.plotArea.top - 8,
-        frontier,
-        space.plotArea.bottom + 8,
-      ));
+      canvas.clipRect(
+        Rect.fromLTRB(
+          space.plotArea.left - 8,
+          space.plotArea.top - 8,
+          frontier,
+          space.plotArea.bottom + 8,
+        ),
+      );
       canvas.drawPath(fillPath, fillPaint);
       canvas.restore();
     } else {

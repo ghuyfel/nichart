@@ -34,10 +34,7 @@ class ChartLayerWidget extends LeafRenderObjectWidget {
       RenderChartLayer(scene, kind);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderChartLayer renderObject,
-  ) {
+  void updateRenderObject(BuildContext context, RenderChartLayer renderObject) {
     renderObject.scene = scene;
   }
 }

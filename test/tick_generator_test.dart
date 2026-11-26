@@ -129,8 +129,12 @@ void main() {
     });
 
     test('overrides pin bounds', () {
-      final scale =
-          NumericScale.fromExtent(3, 97, minOverride: 0, maxOverride: 200);
+      final scale = NumericScale.fromExtent(
+        3,
+        97,
+        minOverride: 0,
+        maxOverride: 200,
+      );
       expect(scale.min, 0);
       expect(scale.max, 200);
     });
