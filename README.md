@@ -2,9 +2,11 @@
 
 Beautiful, animated, theme-aware charts for Flutter — with gorgeous defaults.
 
-nichart's differentiator is what you get for free: a smooth, theme-aware,
-production-quality chart from three lines of code. Deep customization is
-available, but never required.
+![A dark analytics dashboard built with nichart: sparkline stat cards, a glowing gradient area chart, a donut, grouped bars and a multi-series line chart](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/hero.png)
+
+Every chart above is the **default look**. No styling code was written to
+get the gradients, the glow, the rounded bars or the dashed grid — that is
+simply what nichart draws when you hand it data:
 
 ```dart
 import 'package:nichart/nichart.dart';
@@ -12,22 +14,44 @@ import 'package:nichart/nichart.dart';
 Chart.line(data: [DataPoint(0, 2), DataPoint(1, 5), DataPoint(2, 3)])
 ```
 
-![Entrance animation: gradient area chart with a muted context series](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/gifs/hero.gif)
+## Gallery
 
-- **Pure Dart.** All rendering via `dart:ui` on a custom `RenderBox` — no
-  platform channels, no native code. Android, iOS, Windows, macOS, Linux, Web.
-- **Zero required configuration.** Every styling parameter has an opinionated
-  default: 2 px round-capped strokes, monotone cubic smoothing (Fritsch–Carlson
-  — no overshoot), horizontal hairline grid, minimal axes, 11 px tabular-figure
-  labels, an 8-color palette.
+| | |
+|---|---|
+| ![Area chart with a muted comparison series](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/area.png) | ![Multi-series line chart with glowing gradient strokes](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/line.png) |
+| ![Grouped bar chart with gradient-filled bars](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/bars.png) | ![Stacked bar chart](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/stacked.png) |
+| ![Donut chart with a headline number in the center](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/donut.png) | ![Scatter chart with ringed translucent markers](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/scatter.png) |
+| ![Crosshair, hover markers and tooltip on an area chart](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/tooltip.png) | ![Hovering a bar group highlights its band and shows a tooltip](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/bar_hover.png) |
+
+![Stat cards with line and bar sparklines](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/sparklines.png)
+
+Light or dark is not a setting. Charts read the ambient `Theme` and flip
+with it:
+
+![The same dashboard in light mode](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/hero_light.png)
+
+## Why nichart
+
+- **Depth by default.** Lines run through a two-tone gradient and float on
+  a soft colored glow; bars brighten toward their data end; donut segments
+  sweep through their own gradient; area fills ease out to the baseline.
+  All of it is derived from one color per series, so your palette — or a
+  single `color:` — is the only thing you ever choose.
+- **Zero required configuration.** Every styling parameter has an
+  opinionated default: 2.5 px round-capped strokes, monotone cubic smoothing
+  (Fritsch–Carlson — no overshoot), a dashed horizontal grid that recedes
+  behind the data, minimal axes, 11 px tabular-figure labels, an 8-color
+  palette.
 - **Automatic dark mode.** Charts derive their theme from
-  `Theme.of(context)` — gridlines, labels and palettes flip correctly with zero
-  user code. Override per-subtree with `ChartThemeScope`, or white-label via
-  `ChartTheme.fromColorScheme(scheme)`.
+  `Theme.of(context)` — gridlines, labels, glows and palettes flip correctly
+  with zero user code. Override per-subtree with `ChartThemeScope`, or
+  white-label via `ChartTheme.fromColorScheme(scheme)`.
 - **Motion built in.** Series animate in on first layout (path reveal,
   staggered bar growth), and data changes *morph* — points lerp old → new
   while the axes glide. Respects reduced-motion settings; opt out with
   `ChartAnimation.none()`.
+- **Pure Dart.** All rendering via `dart:ui` on a custom `RenderBox` — no
+  platform channels, no native code. Android, iOS, Windows, macOS, Linux, Web.
 
 ## Usage
 
@@ -51,6 +75,11 @@ Chart(
   ],
 )
 ```
+
+Series draw themselves in — the stroke reveals along its path, the fill
+follows, and an optional end marker rides the tip:
+
+![Entrance animation: gradient area chart with a muted context series](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/gifs/hero.gif)
 
 Every chart ships with a crosshair and tooltip (hover on desktop, drag or
 long-press on touch):
@@ -80,6 +109,43 @@ Chart(
   emphasis: const SeriesEmphasis(id: 'north'),          // mute all but one series
 )
 ```
+
+### Make it yours
+
+The defaults are derived from the series color, and each piece can be
+overridden where you need it:
+
+```dart
+LineSeries(
+  data: revenue,
+  style: const LineStyle(
+    gradient: [Color(0xFFFF7A18), Color(0xFFE5399B)], // your own stroke colors
+    area: AreaFill.gradient(),
+    endMarker: true,                                  // dot on the last point
+  ),
+)
+
+BarSeries(
+  data: weekCounts,
+  style: const BarStyle(
+    gradient: [Color(0xFF7C3AED), Color(0xFFF43F5E)], // baseline → data end
+    cornerRadius: 10,
+  ),
+)
+```
+
+Prefer a quiet, print-like style? One line turns the gradients and glow
+off for every chart in scope:
+
+```dart
+ChartThemeScope(
+  theme: ChartTheme.of(context).copyWith(effects: const ChartEffects.flat()),
+  child: Chart(series: [BarSeries(data: weekCounts)]),
+)
+```
+
+`ChartEffects(glow: 0.5)` dials the glow down instead, and
+`LineStyle(glow: false)` or a single-color `gradient:` opts one series out.
 
 Series accept any element type — pass your domain models directly:
 
@@ -147,7 +213,14 @@ auto-formats staged Dart files (CI rejects unformatted code):
 git config core.hooksPath .githooks
 ```
 
-The README GIFs regenerate with `flutter test tool/readme_gifs_test.dart`.
+The README images are captured from the real widget pipeline, so they
+always show what the package actually renders. Regenerate them after
+visual changes:
+
+```
+flutter test tool/readme_screenshots_test.dart   # doc/screenshots/*.png
+flutter test tool/readme_gifs_test.dart          # doc/gifs/*.gif
+```
 
 ## License
 

@@ -15,18 +15,17 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:nichart/nichart.dart';
 
+import 'readme_support.dart';
+
 const Size _canvas = Size(640, 360);
 const Key _boundaryKey = Key('gif-boundary');
 const Duration _frame = Duration(milliseconds: 40); // 25 fps
 const int _frameCs = 4; // GIF frame delay, centiseconds.
-
-const _seed = Color(0xFF5B7CFA);
 
 const _thisWeek = [
   DataPoint(0, 120),
@@ -63,44 +62,11 @@ List<CategoryPoint> _bars(int generation) => [
     CategoryPoint(day, 6 + ((i * 29 + generation * 41) % 31).toDouble()),
 ];
 
-Future<void> _loadRoboto(WidgetTester tester) async {
-  await tester.runAsync(() async {
-    final root =
-        Platform.environment['FLUTTER_ROOT'] ??
-        '${Platform.environment['USERPROFILE']}\\flutter';
-    final fonts = Directory('$root\\bin\\cache\\artifacts\\material_fonts');
-    final candidates = ['roboto-regular.ttf', 'roboto-medium.ttf'];
-    for (final name in candidates) {
-      final file = File('${fonts.path}\\$name');
-      if (!file.existsSync()) continue;
-      final bytes = file.readAsBytesSync();
-      final loader = FontLoader('Roboto')
-        ..addFont(Future.value(ByteData.view(bytes.buffer)));
-      await loader.load();
-      return;
-    }
-    fail('Roboto not found under ${fonts.path}');
-  });
-}
-
-/// A chart theme whose text actually uses Roboto — the chart's TextPainters
-/// don't inherit the app font family, so it must be set on the theme.
-ChartTheme _gifTheme() {
-  final base = ChartTheme.fromColorScheme(
-    ColorScheme.fromSeed(seedColor: _seed),
-  );
-  return base.copyWith(
-    tickLabelStyle: base.tickLabelStyle.copyWith(fontFamily: 'Roboto'),
-    axisLabelStyle: base.axisLabelStyle.copyWith(fontFamily: 'Roboto'),
-    tooltipTextStyle: base.tooltipTextStyle.copyWith(fontFamily: 'Roboto'),
-  );
-}
-
 Widget _host(Widget chart) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: _seed),
+      colorScheme: ColorScheme.fromSeed(seedColor: readmeSeed),
       fontFamily: 'Roboto',
     ),
     home: Scaffold(
@@ -148,7 +114,13 @@ Future<void> _writeGif(
   int lastFrameCs = 160,
 }) async {
   await tester.runAsync(() async {
-    final encoder = img.GifEncoder(repeat: 0);
+    // Best-quality palette and no error diffusion: dithering smears the
+    // soft gradients and glows into visible blotches on a white page.
+    final encoder = img.GifEncoder(
+      repeat: 0,
+      samplingFactor: 1,
+      dither: img.DitherKernel.none,
+    );
     for (var i = 0; i < frames.length; i++) {
       encoder.addFrame(
         frames[i],
@@ -170,8 +142,8 @@ Future<void> _writeGif(
 
 void main() {
   testWidgets('generate README gifs', (tester) async {
-    await _loadRoboto(tester);
-    final theme = _gifTheme();
+    await loadReadmeFonts(tester);
+    final theme = readmeChartTheme(ColorScheme.fromSeed(seedColor: readmeSeed));
 
     // ---- hero.gif: entrance animation of the signature look. --------
     var frames = <img.Image>[];
@@ -183,7 +155,10 @@ void main() {
           series: [
             LineSeries<DataPoint>(
               data: _thisWeek,
-              style: const LineStyle(area: AreaFill.gradient()),
+              style: const LineStyle(
+                area: AreaFill.gradient(),
+                endMarker: true,
+              ),
             ),
             LineSeries<DataPoint>(
               data: _lastWeek,
