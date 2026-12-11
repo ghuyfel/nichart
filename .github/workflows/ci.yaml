@@ -12,6 +12,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Provide unzip
+        # flutter-action unpacks the SDK archive with `unzip`, which the
+        # Git Bash on newer windows-latest images no longer ships.
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null 2>&1; then
+            choco install unzip --no-progress -y
+          fi
+          unzip -v | head -n 1
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
