@@ -10,7 +10,8 @@ import 'series_painter.dart';
 /// [Canvas.drawRawPoints] instead of individual circles.
 const int _kRawPointsThreshold = 1500;
 
-/// Paints a `ScatterSeries` as circular markers.
+/// Paints a `ScatterSeries` as translucent circular markers with a
+/// full-color ring.
 ///
 /// Large sets (> ~1500 points) are drawn as a single raw point batch —
 /// round stroke caps at the marker diameter — into a reused
@@ -80,6 +81,14 @@ class ScatterSeriesPainter extends SeriesPainter {
     }
 
     final paint = Paint()..color = base.withValues(alpha: alpha);
+    final ringWidth = style.strokeWidth;
+    final ringAlpha = base.a * opacityFactor;
+    final ringPaint = ringWidth <= 0
+        ? null
+        : (Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = ringWidth
+            ..color = base.withValues(alpha: ringAlpha));
 
     // Slight stagger so clouds sparkle in instead of appearing as one.
     final n = points.length;
@@ -90,12 +99,19 @@ class ScatterSeriesPainter extends SeriesPainter {
     for (var i = 0; i < n; i++) {
       var p = points[i];
       var pointPaint = paint;
+      var pointRing = ringPaint;
       if (from != null && morph < 1) {
         if (i < from.length) {
           p = Offset.lerp(from[i], p, morph)!;
         } else {
           // Unmatched new point: fade in instead of popping.
           pointPaint = Paint()..color = base.withValues(alpha: alpha * morph);
+          pointRing = ringPaint == null
+              ? null
+              : (Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = ringWidth
+                  ..color = base.withValues(alpha: ringAlpha * morph));
         }
       }
       if (!p.dx.isFinite || !p.dy.isFinite) continue;
@@ -105,7 +121,12 @@ class ScatterSeriesPainter extends SeriesPainter {
         if (t <= 0) continue;
         radius *= t;
       }
-      canvas.drawCircle(space.toPixel(p), radius, pointPaint);
+      final center = space.toPixel(p);
+      canvas.drawCircle(center, radius, pointPaint);
+      if (pointRing != null && radius > ringWidth) {
+        // Inset by half the stroke so the ring stays inside the radius.
+        canvas.drawCircle(center, radius - ringWidth / 2, pointRing);
+      }
     }
   }
 }

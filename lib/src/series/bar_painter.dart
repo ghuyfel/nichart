@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 
 import '../core/coordinate_space.dart';
 import '../style/chart_theme.dart';
+import '../style/color_effects.dart';
 import 'bar_style.dart';
 import 'series_painter.dart';
 
@@ -13,6 +14,13 @@ const double _kStackGap = 2;
 
 /// Fraction of a band left as padding (split between both sides).
 const double _kBandPadding = 0.2;
+
+/// Pixel gap between neighboring bars of one group.
+const double _kGroupGap = 3;
+
+/// Beyond this many bars the per-bar gradient shaders are skipped and
+/// bars paint flat — dense bar charts are too thin for it to read anyway.
+const int _kGradientMaxBars = 256;
 
 /// One bar segment in domain space, prepared by the chart's renderer.
 ///
@@ -52,7 +60,7 @@ class BarEntry {
   final bool insetBase;
 }
 
-/// Paints a `BarSeries` as rounded-data-end bars.
+/// Paints a `BarSeries` as rounded-data-end, gradient-filled bars.
 class BarSeriesPainter extends SeriesPainter {
   /// Creates a painter for prepared bar [entries].
   ///
@@ -71,6 +79,7 @@ class BarSeriesPainter extends SeriesPainter {
     this.emphasizedIndex,
     this.opacityFactor = 1,
     this.morphFrom,
+    this.stacked = false,
   });
 
   /// Bar segments in domain space.
@@ -95,11 +104,17 @@ class BarSeriesPainter extends SeriesPainter {
   /// Band width in x-domain units.
   final double domainBand;
 
-  /// When set, bars at other indices are muted to 30% opacity.
+  /// When set, bars at other indices are muted to the style's
+  /// `mutedOpacity` and this one gets the glow.
   final int? emphasizedIndex;
 
   /// Opacity multiplier for the whole series (1 = full).
   final double opacityFactor;
+
+  /// Whether this series is one layer of a stack. Stacked segments use a
+  /// gentler gradient, so a stack reads as clean color blocks instead of
+  /// a column of competing gradients.
+  final bool stacked;
 
   @override
   void paint(
@@ -114,13 +129,32 @@ class BarSeriesPainter extends SeriesPainter {
     final bandPixels = (space.xToPixel(domainBand) - space.xToPixel(0)).abs();
     if (bandPixels <= 0) return;
     final slotWidth = bandPixels * (1 - _kBandPadding) / slotCount;
-    final thickness = math.min(style.maxThickness, slotWidth);
+    // Grouped neighbors keep a hairline of air between them, as long as
+    // that doesn't starve already-thin bars.
+    final groupGap = slotCount > 1 && slotWidth > _kGroupGap * 3
+        ? _kGroupGap
+        : 0.0;
+    final thickness = math.min(style.maxThickness, slotWidth - groupGap);
 
-    var base = style.color ?? seriesColor;
-    if (opacityFactor < 1) {
-      base = base.withValues(alpha: base.a * opacityFactor);
-    }
+    final base = fade(style.color ?? seriesColor, opacityFactor);
     final muted = base.withValues(alpha: base.a * style.mutedOpacity);
+    // Fill stops from the baseline end to the data end.
+    final explicit = style.gradient;
+    final stops = entries.length > _kGradientMaxBars
+        ? <Color>[base]
+        : <Color>[
+            for (final c in seriesGradient(
+              base,
+              theme,
+              override: explicit,
+              strength: stacked ? 0.4 : 1,
+            ))
+              explicit == null ? c : fade(c, opacityFactor),
+          ];
+    final stopPositions = evenStops(stops.length);
+    final emphasized = emphasizedIndex;
+    final glowStrength = theme.effects.glow;
+    final dark = theme.brightness == Brightness.dark;
 
     // Entrance stagger: each bar starts slightly after the previous one.
     final n = entries.length;
@@ -191,9 +225,54 @@ class BarSeriesPainter extends SeriesPainter {
         );
       }
 
-      final emphasized = emphasizedIndex;
-      final color = emphasized == null || e.index == emphasized ? base : muted;
-      canvas.drawRRect(rrect, Paint()..color = color);
+      final paint = Paint();
+      if (emphasized != null && e.index != emphasized) {
+        paint.color = muted;
+      } else if (stops.length < 2) {
+        paint.color = stops.first;
+      } else {
+        paint.shader = Gradient.linear(
+          positive ? rect.bottomCenter : rect.topCenter,
+          positive ? rect.topCenter : rect.bottomCenter,
+          stops,
+          stopPositions,
+        );
+      }
+
+      if (emphasized != null &&
+          e.index == emphasized &&
+          glowStrength > 0 &&
+          opacityFactor >= 1) {
+        // The one highlighted bar lifts off the surface on a colored glow.
+        // Clipped at the baseline so it never spills onto the axis.
+        canvas.save();
+        canvas.clipRect(
+          positive
+              ? Rect.fromLTRB(
+                  rect.left - 40,
+                  rect.top - 40,
+                  rect.right + 40,
+                  bottom,
+                )
+              : Rect.fromLTRB(
+                  rect.left - 40,
+                  top,
+                  rect.right + 40,
+                  rect.bottom + 40,
+                ),
+        );
+        canvas.drawRRect(
+          rrect,
+          Paint()
+            ..color = fade(
+              stops.last,
+              ((dark ? 0.6 : 0.42) * glowStrength).clamp(0.0, 1.0),
+            )
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        );
+        canvas.restore();
+      }
+      canvas.drawRRect(rrect, paint);
     }
   }
 }

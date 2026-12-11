@@ -4,8 +4,8 @@ import 'package:meta/meta.dart';
 
 /// How an area fill is painted.
 enum AreaFillMode {
-  /// Linear gradient: series color at [AreaFill.opacity] at the data edge,
-  /// fading to fully transparent at the baseline. The default.
+  /// Gradient: series color at [AreaFill.opacity] at the data edge, easing
+  /// out to fully transparent at the baseline. The default.
   gradient,
 
   /// Flat fill at [AreaFill.opacity].
@@ -20,9 +20,9 @@ enum AreaFillMode {
 /// ```
 @immutable
 class AreaFill {
-  /// A gradient fill: series color at [opacity] fading to transparent at
-  /// the baseline. This is the signature nichart look.
-  const AreaFill.gradient({this.opacity = 0.22, this.color})
+  /// A gradient fill: series color at [opacity] easing out to transparent
+  /// at the baseline. This is the signature nichart look.
+  const AreaFill.gradient({this.opacity = 0.3, this.color})
     : mode = AreaFillMode.gradient;
 
   /// A flat fill at [opacity].

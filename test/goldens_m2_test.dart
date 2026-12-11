@@ -264,4 +264,44 @@ void main() {
       'series_emphasis_light',
     );
   });
+
+  testWidgets('flat effects — light', (tester) async {
+    await _expectGolden(
+      tester,
+      ChartThemeScope(
+        theme: ChartTheme.light().copyWith(
+          effects: const ChartEffects.flat(),
+          gridDashPattern: const <double>[],
+        ),
+        child: Chart(
+          series: [
+            BarSeries<CategoryPoint>(data: _weekdays),
+            LineSeries<CategoryPoint>(data: _weekdaysB),
+          ],
+        ),
+      ),
+      Brightness.light,
+      'effects_flat_light',
+    );
+  });
+
+  testWidgets('custom gradient with end marker — dark', (tester) async {
+    await _expectGolden(
+      tester,
+      Chart(
+        series: [
+          LineSeries<DataPoint>(
+            data: _wave,
+            style: const LineStyle(
+              gradient: [Color(0xFFFF7A18), Color(0xFFE5399B)],
+              area: AreaFill.gradient(),
+              endMarker: true,
+            ),
+          ),
+        ],
+      ),
+      Brightness.dark,
+      'line_gradient_marker_dark',
+    );
+  });
 }

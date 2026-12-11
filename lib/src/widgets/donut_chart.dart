@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../animation/chart_animation.dart';
 import '../data/data_point.dart';
 import '../interaction/chart_interaction.dart';
+import '../series/donut_painter.dart' show kDonutInset;
 import '../series/donut_style.dart';
 import '../series/series.dart';
 import '../style/chart_theme.dart';
@@ -92,15 +93,15 @@ class DonutChart extends StatelessWidget {
                   : LayoutBuilder(
                       builder: (context, constraints) {
                         // Mirror the painter's geometry: the chart's radial
-                        // plot is the box deflated by 4 px on each side.
+                        // plot is the box deflated on each side.
                         final maxOuter = math.max(
                           1.0,
-                          (math.min(
+                          math.min(
                                     constraints.maxWidth,
                                     constraints.maxHeight,
-                                  ) -
-                                  8) /
-                              2,
+                                  ) /
+                                  2 -
+                              kDonutInset,
                         );
                         final radius = style.radius;
                         final outer = radius == null

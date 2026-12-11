@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../series/series.dart';
 import '../style/chart_theme.dart';
+import '../style/color_effects.dart';
 
 /// A legend for a chart's series (or a donut's segments).
 ///
@@ -52,6 +53,7 @@ class ChartLegend extends StatelessWidget {
     final resolvedTheme = theme ?? ChartTheme.of(context);
     final style = textStyle ?? resolvedTheme.axisLabelStyle;
     final palette = resolvedTheme.palette;
+    final gradients = resolvedTheme.effects.gradients;
 
     final items = <(String, Color)>[];
     final first = series.firstOrNull;
@@ -102,8 +104,16 @@ class ChartLegend extends StatelessWidget {
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(3),
+                    color: gradients ? null : color,
+                    // Same two-tone fill the series itself is drawn with.
+                    gradient: gradients
+                        ? LinearGradient(
+                            begin: Alignment.bottomLeft,
+                            end: Alignment.topRight,
+                            colors: [color, accentOf(color)],
+                          )
+                        : null,
+                    borderRadius: BorderRadius.circular(3.5),
                   ),
                 ),
                 const SizedBox(width: 6),

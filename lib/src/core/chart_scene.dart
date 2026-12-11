@@ -15,6 +15,7 @@
 // re-rasterizes the series.
 
 import 'dart:math' as math;
+import 'dart:ui' as ui show Gradient;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/animation.dart';
@@ -43,6 +44,7 @@ import '../series/scatter_painter.dart';
 import '../series/series.dart';
 import '../series/series_painter.dart';
 import '../style/chart_theme.dart';
+import '../style/color_effects.dart';
 import '../style/emphasis.dart';
 import 'coordinate_space.dart';
 
@@ -60,6 +62,9 @@ const double _kXLabelMinSpacing = 12;
 
 /// Headroom above the plot so the topmost grid label never clips.
 const double _kTopInset = 12;
+
+/// How far series may paint outside the plot area before being clipped.
+const double _kPlotClipMargin = 8;
 
 /// Hover marker geometry (spec: ≥8 px marker, 2 px surface ring).
 const double _kMarkerRadius = 4.5;
@@ -95,11 +100,12 @@ class _TooltipRow {
 class _TooltipLayout {
   _TooltipLayout(this.header, this.rows);
 
-  static const double pad = 10;
+  static const double pad = 12;
+  static const double radius = 10;
   static const double chip = 8;
-  static const double chipGap = 6;
-  static const double labelValueGap = 14;
-  static const double rowGap = 5;
+  static const double chipGap = 7;
+  static const double labelValueGap = 18;
+  static const double rowGap = 6;
 
   final TextPainter header;
   final List<_TooltipRow> rows;
@@ -1584,7 +1590,7 @@ class ChartScene {
     _baseY = null;
     _xWindowable = false;
     _hoverXFormatter = null;
-    final plot = (Offset.zero & size).deflate(4);
+    final plot = (Offset.zero & size).deflate(kDonutInset);
     _space = CoordinateSpace(
       plotArea: plot,
       xScale: const NumericScale(min: 0, max: 1),
@@ -1915,6 +1921,7 @@ class ChartScene {
           emphasizedIndex: emphasizedIndex,
           opacityFactor: opacityFactor,
           morphFrom: morphFromEntries,
+          stacked: _stacked,
         );
     }
   }
@@ -2039,10 +2046,27 @@ class ChartScene {
     // Horizontal hairlines only — no vertical gridlines.
     final gridPaint = Paint()
       ..color = theme.gridLineColor
+      ..style = PaintingStyle.stroke
       ..strokeWidth = theme.gridLineWidth;
+    final gridDash = theme.gridDashPattern;
+    final dashedGrid = gridDash != null && gridDash.isNotEmpty;
     for (final label in _yLabels) {
       final y = space.yToPixel(label.value);
-      canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), gridPaint);
+      // The gridline on the axis baseline would only double it up.
+      if ((y - plot.bottom).abs() < 0.5) continue;
+      if (dashedGrid) {
+        canvas.drawPath(
+          dashPath(
+            Path()
+              ..moveTo(plot.left, y)
+              ..lineTo(plot.right, y),
+            gridDash,
+          ),
+          gridPaint,
+        );
+      } else {
+        canvas.drawLine(Offset(plot.left, y), Offset(plot.right, y), gridPaint);
+      }
     }
 
     // Minimal x-axis baseline; the y axis draws no line at all.
@@ -2101,8 +2125,13 @@ class ChartScene {
     final entrance = _entranceT;
     final morph = _morphT;
     canvas.save();
-    // Clip with a small margin so round caps at the domain edge survive.
-    canvas.clipRect(space.plotArea.inflate(4));
+    // Clip with a small margin so round caps and end markers at the
+    // domain edge survive. Radial charts clip to their whole box.
+    canvas.clipRect(
+      _radial
+          ? Offset.zero & _layoutSize
+          : space.plotArea.inflate(_kPlotClipMargin),
+    );
     for (final painter in _painters) {
       painter.paint(canvas, space, theme, entrance: entrance, morph: morph);
     }
@@ -2181,14 +2210,50 @@ class ChartScene {
     final plot = space.plotArea;
     final crosshair = _crosshair;
 
+    final glowStrength = theme.effects.glow;
+    final crosshairColor = theme.crosshairColor ?? theme.axisLineColor;
     if (crosshair != null && crosshair.showLine) {
-      canvas.drawLine(
-        Offset(hover.xPixel, plot.top),
-        Offset(hover.xPixel, plot.bottom),
-        Paint()
-          ..color = theme.axisLineColor
-          ..strokeWidth = 1,
-      );
+      if (_barIndices.isNotEmpty) {
+        // Bars are bands, not points: wash the hovered band instead of
+        // striking a line through the middle of a bar.
+        final half =
+            (space.xToPixel(_domainBand) - space.xToPixel(0)).abs() / 2;
+        final band = Rect.fromLTRB(
+          math.max(plot.left, hover.xPixel - half),
+          plot.top,
+          math.min(plot.right, hover.xPixel + half),
+          plot.bottom,
+        );
+        if (band.width > 0) {
+          canvas.drawRRect(
+            RRect.fromRectAndCorners(
+              band,
+              topLeft: const Radius.circular(8),
+              topRight: const Radius.circular(8),
+            ),
+            Paint()..color = fade(crosshairColor, 0.3),
+          );
+        }
+      } else {
+        // A dashed hairline that fades out toward the top of the plot.
+        final line = dashPath(
+          Path()
+            ..moveTo(hover.xPixel, plot.top)
+            ..lineTo(hover.xPixel, plot.bottom),
+          const <double>[4, 4],
+        );
+        canvas.drawPath(
+          line,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1
+            ..shader = ui.Gradient.linear(
+              plot.topCenter,
+              plot.bottomCenter,
+              <Color>[fade(crosshairColor, 0.15), crosshairColor],
+            ),
+        );
+      }
     }
 
     if (crosshair != null && crosshair.showMarkers) {
@@ -2196,7 +2261,16 @@ class ChartScene {
         if (_series[p.seriesIndex] is BarSeries) continue;
         final center = space.toPixel(Offset(p.x, p.y));
         if (!plot.inflate(6).contains(center)) continue;
-        // Surface-color ring around a series-color fill.
+        // A soft halo, then a surface-color ring around a series-color
+        // fill.
+        if (glowStrength > 0) {
+          canvas.drawCircle(
+            center,
+            _kMarkerRadius + _kMarkerRingWidth + 5,
+            Paint()
+              ..color = fade(p.color, (0.22 * glowStrength).clamp(0.0, 1.0)),
+          );
+        }
         canvas.drawCircle(
           center,
           _kMarkerRadius + _kMarkerRingWidth,
@@ -2238,15 +2312,34 @@ class ChartScene {
 
     final rrect = RRect.fromRectAndRadius(
       Offset(left, top) & tooltipSize,
-      const Radius.circular(8),
+      const Radius.circular(_TooltipLayout.radius),
     );
-    canvas.drawShadow(
-      Path()..addRRect(rrect),
-      const Color(0x55000000),
-      4,
-      true,
+    // A wide, soft drop shadow under a tighter contact shadow, so the
+    // card floats instead of sitting in a hard outline.
+    canvas.drawRRect(
+      rrect.shift(const Offset(0, 8)),
+      Paint()
+        ..color = const Color(0x33000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+    );
+    canvas.drawRRect(
+      rrect.shift(const Offset(0, 2)),
+      Paint()
+        ..color = const Color(0x29000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
     canvas.drawRRect(rrect, Paint()..color = theme.tooltipBackgroundColor);
+    // Hairline edge in the text color, for definition on any surface.
+    final textColor = theme.tooltipTextStyle.color;
+    if (textColor != null) {
+      canvas.drawRRect(
+        rrect.deflate(0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = fade(textColor, 0.12),
+      );
+    }
 
     var y = top + _TooltipLayout.pad;
     final textLeft = left + _TooltipLayout.pad;
@@ -2255,17 +2348,13 @@ class ChartScene {
     for (final row in layout.rows) {
       y += _TooltipLayout.rowGap;
       final rowHeight = math.max(row.label.height, _TooltipLayout.chip);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(
-            textLeft,
-            y + (rowHeight - _TooltipLayout.chip) / 2,
-            _TooltipLayout.chip,
-            _TooltipLayout.chip,
-          ),
-          const Radius.circular(2.5),
-        ),
-        Paint()..color = row.color,
+      canvas.drawCircle(
+        Offset(textLeft + _TooltipLayout.chip / 2, y + rowHeight / 2),
+        _TooltipLayout.chip / 2,
+        // Flattened onto the chart surface first, so translucent series
+        // colors (the context gray) look the way they do on the chart
+        // instead of sinking into the card.
+        Paint()..color = Color.alphaBlend(row.color, theme.surfaceColor),
       );
       row.label.paint(
         canvas,

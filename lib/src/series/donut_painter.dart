@@ -1,16 +1,24 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui';
 
 import '../core/coordinate_space.dart';
 import '../style/chart_theme.dart';
+import '../style/color_effects.dart';
 import 'donut_style.dart';
 import 'series_painter.dart';
+
+/// Margin between a radial chart's box and its ring, leaving room for the
+/// glow and the hover halo. Shared with the scene's hit testing and with
+/// `DonutChart`'s center slot so all three agree on the geometry.
+const double kDonutInset = 10;
 
 Offset _polar(Offset center, double radius, double angle) =>
     center + Offset(math.cos(angle) * radius, math.sin(angle) * radius);
 
 /// Paints a `DonutSeries` as annular segments (or pie wedges when the
-/// cutout is 0), with gaps and rounded segment ends.
+/// cutout is 0), with gaps, rounded segment ends, a gradient sweeping
+/// along each segment and a soft glow under the ring.
 class DonutSeriesPainter extends SeriesPainter {
   /// Creates a painter for the given segment [values].
   const DonutSeriesPainter({
@@ -72,6 +80,7 @@ class DonutSeriesPainter extends SeriesPainter {
     // Entrance: segments sweep in clockwise from the start angle.
     final visibleEnd = style.startAngle + entrance * 2 * math.pi;
 
+    final segments = <(Path, List<Color>, double, double)>[];
     var cursor = style.startAngle;
     for (var i = 0; i < display.length; i++) {
       final v = display[i];
@@ -81,15 +90,64 @@ class DonutSeriesPainter extends SeriesPainter {
       cursor = end;
       final clippedEnd = math.min(end, visibleEnd);
       if (clippedEnd <= start) continue;
-
-      var color = colors[i % colors.length];
-      if (opacityFactor < 1) {
-        color = color.withValues(alpha: color.a * opacityFactor);
-      }
-      canvas.drawPath(
+      segments.add((
         _segmentPath(center, outer, inner, start, clippedEnd),
-        Paint()..color = color,
-      );
+        seriesGradient(fade(colors[i % colors.length], opacityFactor), theme),
+        start,
+        // The gradient spans the whole segment even while the entrance
+        // has revealed only part of it, so colors don't slide.
+        end,
+      ));
+    }
+
+    // Glow pass first, under every segment: a blurred copy of the ring,
+    // sized to stay inside the chart box.
+    final glowStrength = theme.effects.glow;
+    if (glowStrength > 0 && opacityFactor >= 1) {
+      final dark = theme.brightness == Brightness.dark;
+      final alpha = ((dark ? 0.5 : 0.3) * glowStrength).clamp(0.0, 1.0);
+      final sigma = math.min(dark ? 5.0 : 4.0, (outer - inner) / 3 + 1);
+      canvas.save();
+      canvas.translate(0, dark ? 1 : 3);
+      for (final (path, stops, _, _) in segments) {
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = fade(stops.last, alpha)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+        );
+      }
+      canvas.restore();
+    }
+
+    for (final (path, stops, start, end) in segments) {
+      final paint = Paint();
+      if (stops.length < 2) {
+        paint.color = stops.first;
+      } else {
+        // Sweep the gradient along the arc. The shader is defined from
+        // angle 0 and rotated to the segment's start, which keeps it
+        // valid for segments crossing the 0/2π seam.
+        final rotation = Float64List.fromList(<double>[
+          math.cos(start), math.sin(start), 0, 0, //
+          -math.sin(start), math.cos(start), 0, 0, //
+          0, 0, 1, 0, //
+          center.dx - center.dx * math.cos(start) + center.dy * math.sin(start),
+          center.dy - center.dx * math.sin(start) - center.dy * math.cos(start),
+          0,
+          1,
+        ]);
+        paint.shader = Gradient.sweep(
+          center,
+          stops,
+          evenStops(stops.length),
+          TileMode.clamp,
+          0,
+          math.max(end - start, 1e-3),
+          rotation,
+        );
+      }
+      canvas.drawPath(path, paint);
     }
   }
 

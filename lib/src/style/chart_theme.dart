@@ -3,6 +3,53 @@ import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
 
+/// The depth effects charts paint by default: two-tone gradients and soft
+/// colored glows derived from each series color.
+///
+/// These are what make the default look pop. Turn them down — or off — on
+/// the theme when a flat, print-like style suits the surrounding UI
+/// better:
+///
+/// ```dart
+/// ChartThemeScope(
+///   theme: ChartTheme.of(context).copyWith(
+///     effects: const ChartEffects.flat(),
+///   ),
+///   child: Chart.line(data: points),
+/// )
+/// ```
+///
+/// Individual series can still opt in or out through their style
+/// (`LineStyle.glow`, `LineStyle.gradient`, `BarStyle.gradient`, …).
+@immutable
+class ChartEffects {
+  /// Creates an effects configuration. The defaults are the product.
+  const ChartEffects({this.gradients = true, this.glow = 1})
+    : assert(glow >= 0, 'glow must not be negative');
+
+  /// No gradients, no glow: single flat colors everywhere.
+  const ChartEffects.flat() : gradients = false, glow = 0;
+
+  /// Whether series are painted with an automatic two-tone gradient
+  /// (the series color running into a brighter, hue-shifted partner)
+  /// instead of a single flat color.
+  final bool gradients;
+
+  /// Strength of the soft colored glow under lines, emphasized bars,
+  /// donuts and hover markers. `1` is the default look, `0` disables it.
+  final double glow;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChartEffects &&
+          other.gradients == gradients &&
+          other.glow == glow;
+
+  @override
+  int get hashCode => Object.hash(gradients, glow);
+}
+
 /// Visual styling for charts: grid, labels, palette and surface colors.
 ///
 /// Charts need zero theme configuration — with no [ChartThemeScope] above
@@ -36,6 +83,9 @@ class ChartTheme {
     required this.tooltipBackgroundColor,
     required this.tooltipTextStyle,
     this.gridLineWidth = 1.0,
+    this.gridDashPattern = const <double>[3, 5],
+    this.crosshairColor,
+    this.effects = const ChartEffects(),
   });
 
   /// The default light theme.
@@ -62,11 +112,12 @@ class ChartTheme {
     return ChartTheme(
       brightness: scheme.brightness,
       surfaceColor: scheme.surface,
-      gridLineColor: onSurface.withValues(alpha: isDark ? 0.10 : 0.07),
-      axisLineColor: onSurface.withValues(alpha: isDark ? 0.18 : 0.13),
+      gridLineColor: onSurface.withValues(alpha: isDark ? 0.13 : 0.10),
+      axisLineColor: onSurface.withValues(alpha: isDark ? 0.16 : 0.12),
+      crosshairColor: onSurface.withValues(alpha: isDark ? 0.42 : 0.34),
       tickLabelStyle: TextStyle(
         fontSize: 11,
-        color: onSurface.withValues(alpha: 0.62),
+        color: onSurface.withValues(alpha: 0.58),
         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
       ),
       axisLabelStyle: TextStyle(
@@ -135,6 +186,19 @@ class ChartTheme {
   /// Stroke width of grid hairlines.
   final double gridLineWidth;
 
+  /// Alternating on/off dash lengths of the grid hairlines; null or an
+  /// empty list draws solid lines. Dashed by default so the grid recedes
+  /// behind the data.
+  final List<double>? gridDashPattern;
+
+  /// Color of the crosshair line and the band behind a hovered bar group.
+  /// When null it falls back to [axisLineColor].
+  final Color? crosshairColor;
+
+  /// Gradients and glow — the depth effects behind the default look. See
+  /// [ChartEffects]; `const ChartEffects.flat()` turns them off.
+  final ChartEffects effects;
+
   /// Returns a copy of this theme with the given fields replaced.
   ChartTheme copyWith({
     Brightness? brightness,
@@ -148,6 +212,9 @@ class ChartTheme {
     Color? tooltipBackgroundColor,
     TextStyle? tooltipTextStyle,
     double? gridLineWidth,
+    List<double>? gridDashPattern,
+    Color? crosshairColor,
+    ChartEffects? effects,
   }) {
     return ChartTheme(
       brightness: brightness ?? this.brightness,
@@ -162,6 +229,9 @@ class ChartTheme {
           tooltipBackgroundColor ?? this.tooltipBackgroundColor,
       tooltipTextStyle: tooltipTextStyle ?? this.tooltipTextStyle,
       gridLineWidth: gridLineWidth ?? this.gridLineWidth,
+      gridDashPattern: gridDashPattern ?? this.gridDashPattern,
+      crosshairColor: crosshairColor ?? this.crosshairColor,
+      effects: effects ?? this.effects,
     );
   }
 
@@ -179,7 +249,10 @@ class ChartTheme {
           listEquals(other.palette, palette) &&
           other.tooltipBackgroundColor == tooltipBackgroundColor &&
           other.tooltipTextStyle == tooltipTextStyle &&
-          other.gridLineWidth == gridLineWidth;
+          other.gridLineWidth == gridLineWidth &&
+          listEquals(other.gridDashPattern, gridDashPattern) &&
+          other.crosshairColor == crosshairColor &&
+          other.effects == effects;
 
   @override
   int get hashCode => Object.hash(
@@ -194,6 +267,9 @@ class ChartTheme {
     tooltipBackgroundColor,
     tooltipTextStyle,
     gridLineWidth,
+    gridDashPattern == null ? null : Object.hashAll(gridDashPattern!),
+    crosshairColor,
+    effects,
   );
 }
 

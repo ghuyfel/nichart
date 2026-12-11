@@ -4,16 +4,17 @@ import 'package:meta/meta.dart';
 
 /// Visual style for a `DonutSeries`.
 ///
-/// Defaults are the product: a 72% cutout, 2 px surface-color gaps between
-/// segments, and a small corner radius on segment ends. Set [cutout] to 0
-/// for a pie chart.
+/// Defaults are the product: a 72% cutout, 3 px surface-color gaps between
+/// segments, softly rounded segment ends, a gradient sweeping along each
+/// segment and a colored glow under the ring. Set [cutout] to 0 for a pie
+/// chart.
 @immutable
 class DonutStyle {
   /// Creates a donut style. Every parameter has an opinionated default.
   const DonutStyle({
     this.cutout = 0.72,
-    this.gap = 2,
-    this.cornerRadius = 3,
+    this.gap = 3,
+    this.cornerRadius = 6,
     this.startAngle = -math.pi / 2,
     this.radius,
   });
