@@ -225,7 +225,8 @@ final class LineSeries<T> extends Series<T> {
     this.style = const LineStyle(),
   });
 
-  /// Visual style of the stroke. Defaults to a 2 px monotone-smooth line.
+  /// Visual style of the stroke. Defaults to a 2.5 px monotone-smooth
+  /// gradient line on a soft glow.
   final LineStyle style;
 }
 
@@ -253,7 +254,7 @@ final class AreaSeries<T> extends Series<T> {
     this.style = const LineStyle(area: AreaFill.gradient()),
   });
 
-  /// Visual style: stroke plus fill. Defaults to a 2 px monotone stroke
+  /// Visual style: stroke plus fill. Defaults to a 2.5 px monotone stroke
   /// over a gradient fill fading to the baseline.
   final LineStyle style;
 }

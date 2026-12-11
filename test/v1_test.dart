@@ -56,8 +56,8 @@ void main() {
       // Segments start at 12 o'clock and sweep clockwise; 'Direct' (44%)
       // covers the right side. Probe mid-ring to the right of center.
       final center = tester.getCenter(find.byType(Chart));
-      // 400×400 box → plot deflated by 4 → outer ~196, inner ~141;
-      // mid-ring at radius ~168.
+      // 400×400 box → plot deflated by 10 → outer ~190, inner ~137;
+      // mid-ring at radius ~163 (168 is comfortably inside the ring).
       await gesture.moveTo(center + const Offset(168, 0));
       await tester.pump();
 

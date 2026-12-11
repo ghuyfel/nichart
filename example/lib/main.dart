@@ -436,6 +436,33 @@ ChartThemeScope(
   child: DashboardGrid(),  // every chart inside is re-themed
 )''',
         ),
+        ChartCard(
+          title: 'Flat look',
+          subtitle:
+              'Gradients and glow are the default. Where a quieter, '
+              'print-like style fits better, ChartEffects.flat() turns '
+              'them off for every chart in scope.',
+          chart: ChartThemeScope(
+            theme: ChartTheme.of(context).copyWith(
+              effects: const ChartEffects.flat(),
+              gridDashPattern: const [],
+            ),
+            child: Chart(
+              series: [
+                BarSeries<CategoryPoint>(data: _weekdays),
+                LineSeries<CategoryPoint>(data: _weekdaysB),
+              ],
+            ),
+          ),
+          source: '''
+ChartThemeScope(
+  theme: ChartTheme.of(context).copyWith(
+    effects: const ChartEffects.flat(), // no gradients, no glow
+    gridDashPattern: const [],          // solid gridlines
+  ),
+  child: Chart(series: [...]),
+)''',
+        ),
       ],
     );
   }
@@ -452,8 +479,8 @@ class LinesPage extends StatelessWidget {
         ChartCard(
           title: 'Area with context series',
           subtitle:
-              'The signature look: gradient fill, monotone smoothing, '
-              'muted comparison — all defaults.',
+              'The signature look: gradient stroke and fill, a soft glow, '
+              'monotone smoothing, muted comparison — all defaults.',
           chart: Chart(
             axes: const ChartAxes.cartesian(
               y: NumericAxis(label: 'Users', min: 0),
@@ -479,6 +506,34 @@ Chart(
     ),
     LineSeries(data: lastWeek, style: const LineStyle.context()),
   ],
+)''',
+        ),
+        ChartCard(
+          title: 'Custom gradient with an end marker',
+          subtitle:
+              'Strokes run through a two-tone gradient and float on a '
+              'soft glow by default. Bring your own colors with '
+              'LineStyle.gradient, and mark "now" with endMarker.',
+          chart: Chart(
+            series: [
+              LineSeries<DataPoint>(
+                data: _thisWeek,
+                style: const LineStyle(
+                  gradient: [Color(0xFFFF7A18), Color(0xFFE5399B)],
+                  area: AreaFill.gradient(),
+                  endMarker: true,
+                ),
+              ),
+            ],
+          ),
+          source: '''
+LineSeries(
+  data: thisWeek,
+  style: const LineStyle(
+    gradient: [Color(0xFFFF7A18), Color(0xFFE5399B)],
+    area: AreaFill.gradient(),
+    endMarker: true,
+  ),
 )''',
         ),
         ChartCard(
@@ -571,7 +626,8 @@ class _BarsPageState extends State<BarsPage> {
           title: 'Weekday bars',
           subtitle:
               'CategoryPoint data — the category axis is inferred. '
-              'Rounded data ends, square baselines, max 24 px thick.',
+              'Rounded data ends, square baselines, gradient fills, max '
+              '36 px thick.',
           trailing: SegmentedButton<bool>(
             segments: const [
               ButtonSegment(value: false, label: Text('Grouped')),
@@ -618,7 +674,7 @@ Chart(
         ChartCard(
           title: 'Donut with a hero number',
           subtitle:
-              '72% cutout, 2 px gaps, rounded segment ends, sweep '
+              '72% cutout, 3 px gaps, rounded gradient segments, sweep '
               'entrance — and any widget in the center.',
           chart: DonutChart(
             style: DonutStyle(radius: 100),

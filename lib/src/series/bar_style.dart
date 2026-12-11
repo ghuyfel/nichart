@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:meta/meta.dart';
 
 /// How multiple `BarSeries` share a category band.
@@ -14,15 +15,17 @@ enum BarArrangement {
 
 /// Visual style for a `BarSeries`.
 ///
-/// Defaults are the product: bars at most 24 px thick with a small corner
-/// radius on the data end only (square at the baseline).
+/// Defaults are the product: bars at most 36 px thick, rounded on the data
+/// end only (square at the baseline) and filled with a two-tone gradient
+/// that brightens toward the data end.
 @immutable
 class BarStyle {
   /// Creates a bar style. Every parameter has an opinionated default.
   const BarStyle({
-    this.maxThickness = 24,
-    this.cornerRadius = 5,
+    this.maxThickness = 36,
+    this.cornerRadius = 7,
     this.color,
+    this.gradient,
     this.mutedOpacity = 0.3,
   });
 
@@ -38,6 +41,14 @@ class BarStyle {
   /// (`Series.color`) or the theme palette.
   final Color? color;
 
+  /// Explicit fill gradient, running from the baseline to the data end.
+  ///
+  /// When null the fill uses the automatic two-tone gradient derived from
+  /// the bar color (or a flat color when the theme's
+  /// `ChartEffects.gradients` is off). Pass a single color for flat bars
+  /// on this series only.
+  final List<Color>? gradient;
+
   /// Opacity multiplier applied to non-emphasized bars when
   /// `BarSeries.emphasizedIndex` (or `Sparkline.bars(emphasizeLast:)`)
   /// highlights one bar.
@@ -50,9 +61,15 @@ class BarStyle {
           other.maxThickness == maxThickness &&
           other.cornerRadius == cornerRadius &&
           other.color == color &&
+          listEquals(other.gradient, gradient) &&
           other.mutedOpacity == mutedOpacity;
 
   @override
-  int get hashCode =>
-      Object.hash(maxThickness, cornerRadius, color, mutedOpacity);
+  int get hashCode => Object.hash(
+    maxThickness,
+    cornerRadius,
+    color,
+    gradient == null ? null : Object.hashAll(gradient!),
+    mutedOpacity,
+  );
 }

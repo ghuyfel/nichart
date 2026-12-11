@@ -1,5 +1,52 @@
 # Changelog
 
+## 1.2.0
+
+A visual refresh. The default look gains depth — gradients, glow and
+softer chrome — with no API to learn: existing charts simply look better
+after upgrading. Everything is additive; nothing was removed or renamed.
+
+**Charts look different after this upgrade.** If you keep golden images
+of your own screens, expect to regenerate them. To keep the previous flat
+style, set `effects: const ChartEffects.flat()` on your `ChartTheme`.
+
+- Lines: strokes run through an automatic two-tone gradient and float on
+  a soft colored glow (a halo on dark surfaces, a tinted shadow on light
+  ones). The default stroke is 2.5 px (was 2), and area fills are a little
+  richer and ease out toward the baseline.
+- Bars: gradient fills that brighten toward the data end, rounder data
+  ends, a hairline of air between grouped neighbors, and wider bars where
+  there is room (`maxThickness` default 36, was 24). The emphasized bar
+  (`emphasizedIndex`) lifts on a glow.
+- Donuts and pies: a gradient sweeps along each segment, ends are rounder,
+  gaps are 3 px (were 2) and the ring sits on a glow. The ring is inset
+  10 px from its box (was 4) to make room for it.
+- Scatter: translucent markers inside a crisp full-color ring.
+- Chrome: dashed gridlines, a dashed crosshair that fades toward the top,
+  a halo around hover markers, and a restyled tooltip card (softer
+  shadow, hairline edge, round series dots). Hovering a chart with bars
+  highlights the hovered band instead of drawing a line through a bar.
+- `ChartLegend` chips use the same gradient as the series they describe.
+- New `ChartEffects` on `ChartTheme.effects`: `gradients` (on/off) and
+  `glow` (strength, 0 disables). `ChartEffects.flat()` restores a flat,
+  print-like look.
+- New `ChartTheme.gridDashPattern` (empty for solid gridlines) and
+  `ChartTheme.crosshairColor`.
+- New `LineStyle.gradient` and `BarStyle.gradient`: explicit gradient
+  colors for one series; a single color makes that series flat.
+- New `LineStyle.glow`: force the glow on or off for one series. By
+  default it is skipped for dashed, muted and very dense lines.
+- New `LineStyle.endMarker`: a dot on the last point, which rides the tip
+  of the stroke during the entrance animation.
+- New `ScatterStyle.strokeWidth` for the marker ring (0 for none); the
+  default `ScatterStyle.opacity` now describes the fill (0.42, was 0.85)
+  and the default radius is 4.5 (was 4).
+- Fix: tooltip dots for muted comparison series (`LineStyle.context`) were
+  nearly invisible against the tooltip card.
+- README: still screenshots of every chart type in light and dark,
+  regenerable via `flutter test tool/readme_screenshots_test.dart`. The
+  README asset tools no longer depend on Windows-only paths.
+
 ## 1.1.0
 
 Migrates off the deprecated `package:flutter/material.dart` to the

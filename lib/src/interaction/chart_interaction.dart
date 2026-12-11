@@ -28,7 +28,8 @@ final class Crosshair extends ChartInteraction {
   /// Creates a crosshair configuration.
   const Crosshair({this.showLine = true, this.showMarkers = true});
 
-  /// Whether to draw the vertical hairline at the snapped x.
+  /// Whether to draw the vertical hairline at the snapped x. Charts with
+  /// bars highlight the hovered band instead of striking a line through it.
   final bool showLine;
 
   /// Whether to draw markers (series-color fill, surface-color ring) on
