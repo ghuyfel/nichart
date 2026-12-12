@@ -1,0 +1,22 @@
+name: Publish to pub.dev
+
+# Publishes the package when a version tag is pushed — the tag must match
+# the version in pubspec.yaml (v1.2.0 publishes 1.2.0).
+#
+# One-time setup on pub.dev (package admin → Automated publishing):
+# enable publishing from GitHub Actions for repository ghuyfel/nichart
+# with tag pattern v{{version}}. pub.dev rejects the upload otherwise.
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+' # tag pattern on pub.dev: v{{version}}
+
+jobs:
+  publish:
+    permissions:
+      id-token: write # Required for authentication using OIDC
+    # The Dart team's reusable workflow: validates the package with a
+    # dry run, then publishes it with a short-lived token — no secrets
+    # are stored in this repository.
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1

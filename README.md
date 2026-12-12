@@ -222,6 +222,13 @@ flutter test tool/readme_screenshots_test.dart   # doc/screenshots/*.png
 flutter test tool/readme_gifs_test.dart          # doc/gifs/*.gif
 ```
 
+Releases publish from CI. Bump `version` in `pubspec.yaml`, add the
+`CHANGELOG.md` entry, merge to `main`, then push a matching tag:
+
+```
+git tag v1.2.0 && git push origin v1.2.0
+```
+
 ## License
 
 MIT © ghuyfel
