@@ -1,9 +1,19 @@
 name: nichart
 description: >-
-  Beautiful, animated, theme-aware charts for Flutter with gorgeous defaults rendered
-  with pure Dart on every platform.
-version: 1.2.0
+  Beautiful, animated, theme-aware Flutter charts with gorgeous defaults. Line,
+  area, bar, scatter, donut and sparkline charts in pure Dart on every platform.
+version: 1.2.1
 repository: https://github.com/ghuyfel/nichart
+issue_tracker: https://github.com/ghuyfel/nichart/issues
+screenshots:
+  - description: A dark analytics dashboard built with nichart's default styling.
+    path: doc/screenshots/hero.png
+  - description: Multi-series line chart with glowing gradient strokes.
+    path: doc/screenshots/line.png
+  - description: Grouped bar chart with gradient-filled bars.
+    path: doc/screenshots/bars.png
+  - description: Donut chart with a headline number in the center.
+    path: doc/screenshots/donut.png
 topics:
   - charts
   - visualization

@@ -1,6 +1,13 @@
 # nichart
 
+[![pub package](https://img.shields.io/pub/v/nichart.svg)](https://pub.dev/packages/nichart)
+[![pub points](https://img.shields.io/pub/points/nichart)](https://pub.dev/packages/nichart/score)
+[![likes](https://img.shields.io/pub/likes/nichart)](https://pub.dev/packages/nichart/score)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/ghuyfel/nichart/blob/main/LICENSE)
+
 Beautiful, animated, theme-aware charts for Flutter — with gorgeous defaults.
+Line, area, bar, scatter, donut and sparkline charts, each from a line or two
+of code.
 
 ![A dark analytics dashboard built with nichart: sparkline stat cards, a glowing gradient area chart, a donut, grouped bars and a multi-series line chart](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/hero.png)
 
@@ -13,6 +20,16 @@ import 'package:nichart/nichart.dart';
 
 Chart.line(data: [DataPoint(0, 2), DataPoint(1, 5), DataPoint(2, 3)])
 ```
+
+## Install
+
+```
+flutter pub add nichart
+```
+
+If nichart saves you some styling work, a 👍 on
+[pub.dev](https://pub.dev/packages/nichart) helps other Flutter developers
+find it.
 
 ## Gallery
 
@@ -203,6 +220,13 @@ design).
 The [example app](example/) is a gallery that doubles as the documentation —
 each page shows its own source. Run it with `flutter run` from `example/`
 (web, desktop and mobile).
+
+## Feedback
+
+Found a bug or missing a chart type? Open an
+[issue](https://github.com/ghuyfel/nichart/issues). If the package is useful
+to you, a like on [pub.dev](https://pub.dev/packages/nichart) or a star on
+[GitHub](https://github.com/ghuyfel/nichart) is the easiest way to support it.
 
 ## Contributing
 
