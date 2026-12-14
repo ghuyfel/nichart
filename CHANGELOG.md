@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1
+
+Package page only; no code changes.
+
+- pub.dev now shows screenshots of the charts in search results and on the
+  package page.
+- A live demo of the example gallery at https://ghuyfel.github.io/nichart/,
+  linked from the README and the package page.
+- README: install instructions, pub.dev badges and a feedback section.
+- The package description names the chart types, and the pubspec links the
+  issue tracker.
+
 ## 1.2.0
 
 A visual refresh. The default look gains depth — gradients, glow and

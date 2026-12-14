@@ -4,9 +4,17 @@ build/
 pubspec.lock
 test/failures/
 
-# Development-only assets: README GIFs are referenced by absolute URL,
-# hooks and tooling are for contributors.
-doc/
+# Development-only assets: README images are referenced by absolute URL,
+# hooks and tooling are for contributors. Only the screenshots listed under
+# `screenshots:` in pubspec.yaml ship, because pub.dev reads them from the
+# archive.
+doc/*
+!doc/screenshots/
+doc/screenshots/*
+!doc/screenshots/hero.png
+!doc/screenshots/line.png
+!doc/screenshots/bars.png
+!doc/screenshots/donut.png
 .githooks/
 tool/
 
