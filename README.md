@@ -9,6 +9,9 @@ Beautiful, animated, theme-aware charts for Flutter — with gorgeous defaults.
 Line, area, bar, scatter, donut and sparkline charts, each from a line or two
 of code.
 
+**[Try the live demo](https://ghuyfel.github.io/nichart/)** — the example
+gallery running in your browser.
+
 ![A dark analytics dashboard built with nichart: sparkline stat cards, a glowing gradient area chart, a donut, grouped bars and a multi-series line chart](https://raw.githubusercontent.com/ghuyfel/nichart/main/doc/screenshots/hero.png)
 
 Every chart above is the **default look**. No styling code was written to
@@ -218,7 +221,8 @@ design).
 ## Example
 
 The [example app](example/) is a gallery that doubles as the documentation —
-each page shows its own source. Run it with `flutter run` from `example/`
+each page shows its own source. Try it in the browser at
+[ghuyfel.github.io/nichart](https://ghuyfel.github.io/nichart/), or run it with `flutter run` from `example/`
 (web, desktop and mobile).
 
 ## Feedback

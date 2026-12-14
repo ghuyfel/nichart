@@ -3,6 +3,7 @@ description: >-
   Beautiful, animated, theme-aware Flutter charts with gorgeous defaults. Line,
   area, bar, scatter, donut and sparkline charts in pure Dart on every platform.
 version: 1.2.1
+homepage: https://ghuyfel.github.io/nichart/
 repository: https://github.com/ghuyfel/nichart
 issue_tracker: https://github.com/ghuyfel/nichart/issues
 screenshots:
